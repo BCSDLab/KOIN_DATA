@@ -139,7 +139,7 @@ eligible as (
    and e.event_dt between s.start_dt and s.end_dt)
    and split(lower(coalesce(e.event_label,'')),'__')[safe_offset(0)]
      in ('main','account','shop','bus','cafeteria','timetable','board',
-         'banner','callvan','chat','course_practice','department','facility','owner','real_estate')
+         'banner','callvan','chat','course_practice','department','facility','owner','real_estate','team_recruit')
    and strpos(coalesce(e.event_label,''),'__')>0
    and e.event_label not in ({% for label in silver_logging_v1_frozen_labels() %}'{{ label }}'{% if not loop.last %},{% endif %}{% endfor %})
    and not exists(select 1 from legacy_labels l where l.platform=e.platform and l.event_name=e.event_name

@@ -51,5 +51,5 @@ select 'invalid_contract' from catalog where source_page is null
  or not regexp_contains(source_page,r'^[0-9a-f]{32}$')
  or split(label,'__')[safe_offset(array_length(split(label,'__'))-1)]!=category
  or label in ({% for label in silver_logging_v1_frozen_labels() %}'{{ label }}'{% if not loop.last %},{% endif %}{% endfor %})
- or starts_with(label,'team_recruit__') or starts_with(label,'club__') or starts_with(label,'grad_calc__')
+ or starts_with(label,'club__') or starts_with(label,'grad_calc__')
 {% endif %}

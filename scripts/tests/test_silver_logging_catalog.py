@@ -35,9 +35,9 @@ class NewLoggingCatalogTests(unittest.TestCase):
         for r in self.evidence['contracts']:
             self.assertIn('https://app.notion.com/p/'+r['id'],r['sources'])
 
-    def test_frozen_and_excluded_services_are_absent(self):
+    def test_retained_frozen_labels_and_retired_services_are_absent(self):
         for r in self.rows:
-            self.assertNotIn(r[0].split('__')[0],{'team_recruit','club','grad_calc'})
+            self.assertNotIn(r[0].split('__')[0],{'club','grad_calc'})
             self.assertNotIn('soldout',r[0])
             self.assertNotIn('abtest',r[0])
 

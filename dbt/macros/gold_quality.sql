@@ -23,9 +23,21 @@ naming_audit as (
       when e.event_name not in ('DA1','DA2') then 'not_da'
       when not exists(select 1 from naming_scopes s where s.platform=e.platform
         and s.event_name=e.event_name and e.event_dt between s.start_dt and s.end_dt) then 'outside_scope'
-      -- Notion naming v1 section 3-2: exact approved result exception only.
-      when e.event_name='DA1' and e.event_label='cafeteria__cafeteria__soldout_submit'
-        and e.event_category in ('submit','fail') then 'approved_frozen'
+      -- Current retained contracts; not legacy overrides or a prefix wildcard.
+      -- Reserve these exact labels before the generic grammar so a wrong owner
+      -- or category cannot bypass the retained-contract check.
+      when e.event_label in ('cafeteria__cafeteria__soldout_submit',
+        'cafeteria__dining__abtest__exposure','cafeteria__dining__soldout__start',
+        'cafeteria__dining__soldout__select','cafeteria__dining__soldout__photo',
+        'cafeteria__dining__soldout__submit','cafeteria__dining__soldout__exit')
+      then if(e.event_name='DA1' and e.platform in ('WEB','ANDROID','IOS') and (
+        (e.event_label in ('cafeteria__cafeteria__soldout_submit',
+          'cafeteria__dining__soldout__submit') and e.event_category in ('submit','fail'))
+        or (e.event_label='cafeteria__dining__abtest__exposure' and e.event_category='exposure')
+        or (e.event_label='cafeteria__dining__soldout__select' and e.event_category='select')
+        or (e.event_label in ('cafeteria__dining__soldout__start',
+          'cafeteria__dining__soldout__photo','cafeteria__dining__soldout__exit')
+          and e.event_category='click')), 'approved_frozen','invalid')
       when exists(select 1 from approved_legacy_labels a where a.platform=e.platform
         and a.event_name=e.event_name and a.event_label=e.event_label
         and a.event_category=e.event_category) then 'approved_legacy'
