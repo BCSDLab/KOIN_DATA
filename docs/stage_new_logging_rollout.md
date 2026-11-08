@@ -10,6 +10,10 @@
 - 기본 `silver_logging_v1_enabled`, `silver_logging_validation_enabled`, `gold_validation_enabled`는 false다. 배포만으로 활성화하지 않는다.
 - 로컬 Stage Airflow 작업본에는 시간별 지연 대응 변경이 따로 있다. #32 브랜치 전체로 Stage 작업 폴더를 교체하면 이 변경을 잃을 수 있다. 검토한 커밋과 파일 목록으로 통합하며 기존 DAG·pool·원천 계약을 보존한다.
 
+## 실행 계약 보완 상태
+
+후속 격리 브랜치의 `stage_mapping_execution_contract.md`에 daily/monthly/hourly 공통 JSON 계약, 계약 포함 signature, pending fingerprint 보호를 구현했다. 실행 중인 Stage에는 미배포이며 아래 1~3번은 기존 실행본의 제약이다. 코드 통합·배포 검토와 실제 입력 근거는 여전히 필요하다.
+
 ## 활성화 전 해결할 실제 제약
 
 1. **쓰기 경로의 매핑 설정 통일:** Stage `dbt_ga4_late_runtime.py`는 현재 compile 변수에 `silver_logging_v1_enabled=False`, 빈 scopes를 명시한다. 일별만 새 매핑으로 바꾸면 시간별 재처리가 분류를 되돌릴 수 있다. daily/monthly/hourly/검증 경로가 동일한 승인 계약을 사용하도록 코드 통합·검증하기 전에는 새 매핑을 활성화하지 않는다. 이번 PR 정리에서 DAG 코드는 변경하지 않았다.
