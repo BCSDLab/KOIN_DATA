@@ -77,6 +77,16 @@ class PolicyTests(unittest.TestCase):
                     "select * from `other`.`silver`.`x`",
                     "select * from `kap-chat`.`analytics_432041405`.`events_*`; delete from x"]:
             with self.assertRaises(ValueError):check_select(sql,c)
+    def test_new_mapping_sql_requires_explicit_contract_and_preserves_relation_guard(self):
+        c=check_env(env())
+        sql="with logging_v1_contracts as (select * from `kap-chat`.`analytics_432041405`.`events_*`) select * from logging_v1_contracts"
+        for flag in [False,"true",1,None]:
+            with self.subTest(flag=flag),self.assertRaises(ValueError):
+                check_select(sql,c,mapping_enabled=flag)
+        self.assertEqual(check_select(sql,c,mapping_enabled=True),sql)
+        with self.assertRaises(ValueError):
+            check_select(sql.replace("analytics_432041405","gold"),c,mapping_enabled=True)
+
     def test_empty_guard_and_only_stage_writes(self):
         q=build_script("select * from `koin-stage-438512`.`silver`.`silver__users`",
                        "select 1","20261106",["user_pseudo_id"],["event_id","event_dt"])

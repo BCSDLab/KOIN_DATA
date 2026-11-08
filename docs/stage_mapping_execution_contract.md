@@ -30,8 +30,10 @@ scope 필드는 platform(WEB/ANDROID/IOS), event_name(DA1/DA2), start_dt/end_dt(
 
 ## 검증과 배포 경계
 
-로컬 회귀 검사: 지연 대응 19개, 신규 계약 8개, Stage 선택/날짜/풀 13개, 월간 날짜 7개, 합계 47개 통과. Job 복구 검사는 mock이며 실제 BigQuery Job을 제출하지 않는다.
+로컬 회귀 검사: 지연 대응 20개, 신규 계약 8개, Stage 선택/날짜/풀 13개, 월간 날짜 7개, 합계 48개 통과. Job 복구 검사는 mock이며 실제 BigQuery Job을 제출하지 않는다.
 
 실제 Airflow/Cosmos에서 기본 비활성/합성 활성 두 모드의 daily/monthly/hourly DAG 파싱·공통 변수·pool·모델 선택 검사를 통과했다. 두 모드 모두 일별·월별 각 dbt task 4개다. 동일한 변수로 Silver V2/User 두 모델의 SQL 컴파일 4건도 통과했다. User의 기존 테이블 메타데이터만 합성 객체로 제공했으며 BigQuery 연결·쿼리는 실행하지 않았다. 검증 스크립트의 연결/adapter 호출 오류를 수정한 뒤 최종 통과했으며 초기 실패를 실제 파이프라인 성공으로 해석하지 않는다. 기존 accepted_values deprecation 경고는 남아 있다. 이는 실제 SDK 배포·원천 수집 또는 분류 검수가 아니다. 실데이터 적용 전에는 `stage_new_logging_rollout.md`의 신규 백업, pending 배출, 코드 통합 리뷰, 계획·비용, SDK/입력 의미 검수가 필요하다.
 
 이번 작업은 로컬 준비 코드다. Stage 배포·환경변수/Variable 변경·테이블 갱신·Gold 공개·운영 반영·PR 병합은 수행하지 않았다.
+
+최종 배포 전 리뷰에서 시간별 SQL 검사의 무조건 새 매핑 차단을 보완했다. 검증된 공통 계약의 활성화 boolean이 정확히 true일 때만 새 매핑 CTE를 허용하며, 허용 relation/쓰기 차단 검사는 그대로다. 비활성/문자열/정수 활성화 및 잘못된 source 거부 회귀 1개를 추가했다.

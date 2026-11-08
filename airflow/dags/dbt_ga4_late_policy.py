@@ -52,7 +52,7 @@ def make_plan(start,today,tables,state,signature,limit=4):
             ready.append({"date":key,"version":version})
     return {"ready":ready[:limit],"backlog":ready[limit:],"pending":pending,"unchanged":unchanged}
 
-def check_select(sql,contract):
+def check_select(sql,contract,*,mapping_enabled=False):
     sql=sql.strip().rstrip(";")
     if not sql.lower().startswith(("with ","select ")) or ";" in sql:
         raise ValueError("Single compiled SELECT required")
@@ -65,7 +65,7 @@ def check_select(sql,contract):
         raise ValueError("Unexpected compiled relation")
     if re.search(r"\b(insert|update|delete|merge|drop|create|alter|call|execute)\s+(into|from|table|schema|immediate)\b",sql,re.I):
         raise ValueError("Compiled write rejected")
-    if "logging_v1_contracts" in sql:
+    if "logging_v1_contracts" in sql and mapping_enabled is not True:
         raise ValueError("New logging must remain disabled")
     return sql
 

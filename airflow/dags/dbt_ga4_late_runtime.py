@@ -159,7 +159,8 @@ def run_late_arrivals(**context):
             node=manifest["nodes"]["model.koin_data."+name]
             if (node["database"],node["schema"],node["alias"])!=(STAGE,"silver",name):
                 raise ValueError("Compiled output outside Stage Silver")
-            sql=check_select(node["compiled_code"],contract)
+            sql=check_select(node["compiled_code"],contract,
+                             mapping_enabled=mapping["vars"].get("silver_logging_v1_enabled") is True)
             # Dry-run schema validation before any write, matching on_schema_change=fail.
             dry=client.query(sql,location=LOCATION,
                 job_config=bigquery.QueryJobConfig(dry_run=True,use_query_cache=False))
