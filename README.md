@@ -216,3 +216,5 @@ Rollback: pause the two DAGs, wait for writes to finish, recreate only the Airfl
 services using the saved base configuration, stop overlay-only processor/triggerer
 services, then restore prior DAG pause states. Preserve the new tables and evidence.
 Do not change legacy consumers or enable new logging/Gold flags during this rollout.
+
+운영 Gold의 자동 갱신·실패 처리·미검증 지표 정책은 [Gold 자동 갱신](docs/gold_auto_refresh.md)을 참고합니다.

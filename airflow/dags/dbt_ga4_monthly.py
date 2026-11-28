@@ -112,3 +112,7 @@ with dbt_ga4_monthly:
 # User MERGE must finish before Event V2 partition replacement.
 if 'silver__users.run' in dbt_ga4_monthly.task_dict and 'silver_events_v2.run' in dbt_ga4_monthly.task_dict:
     dbt_ga4_monthly.get_task('silver__users.run') >> dbt_ga4_monthly.get_task('silver_events_v2.run')
+
+# Serialize monthly repairs with daily Silver and provisional Gold writes.
+from dbt_ga4_gold_refresh import serialize as _serialize_gold_writers
+_serialize_gold_writers(dbt_ga4_monthly)

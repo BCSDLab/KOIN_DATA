@@ -74,3 +74,7 @@ with dbt_ga4_daily:
 # User MERGE must finish before Event V2 partition replacement.
 if 'silver__users.run' in dbt_ga4_daily.task_dict and 'silver_events_v2.run' in dbt_ga4_daily.task_dict:
     dbt_ga4_daily.get_task('silver__users.run') >> dbt_ga4_daily.get_task('silver_events_v2.run')
+
+# Explicit runtime approval only; default checkouts do not add a Gold writer.
+from dbt_ga4_gold_refresh import attach as _attach_gold_refresh
+_attach_gold_refresh(dbt_ga4_daily, create_date_vars(DAILY_LOOKBACK_DAYS)['end_date'])
