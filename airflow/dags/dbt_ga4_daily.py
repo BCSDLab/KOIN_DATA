@@ -70,3 +70,7 @@ with dbt_ga4_daily:
         stage_sources >> validate_dates
     for _root in _dbt_root_tasks:
         validate_dates >> _root
+
+# User MERGE must finish before Event V2 partition replacement.
+if 'silver__users.run' in dbt_ga4_daily.task_dict and 'silver_events_v2.run' in dbt_ga4_daily.task_dict:
+    dbt_ga4_daily.get_task('silver__users.run') >> dbt_ga4_daily.get_task('silver_events_v2.run')

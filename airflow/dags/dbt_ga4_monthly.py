@@ -29,11 +29,11 @@ from dbt_ga4_monthly_dates import (
     monthly_date_var,
     prepare_monthly_window,
 )
-from dbt_ga4_silver_selection import validate_stage_silver_environment, v2_only_enabled
+from dbt_ga4_silver_selection import validate_silver_environment, v2_execution_enabled, v2_only_enabled
 
 
 def prepare_validated_monthly_window(stage_v2_required=False, mapping_snapshot=None, **context):
-    validate_stage_silver_environment(require_v2=stage_v2_required)
+    validate_silver_environment(require_v2=stage_v2_required)
     validate_mapping_snapshot(mapping_snapshot)
     return prepare_monthly_window(**context)
 
@@ -86,7 +86,7 @@ with dbt_ga4_monthly:
     validate_dates = PythonOperator(
         task_id="validate_dates",
         python_callable=prepare_validated_monthly_window,
-        op_kwargs={"stage_v2_required": v2_only_enabled(),
+        op_kwargs={"stage_v2_required": v2_execution_enabled(),
                    "mapping_snapshot": mapping_fingerprint(mapping_contract())},
     )
     validate_dates >> wait_for_daily
@@ -108,3 +108,7 @@ with dbt_ga4_monthly:
         _stage_write_ready = stage_sources
     for _root in _dbt_root_tasks:
         _stage_write_ready >> _root
+
+# User MERGE must finish before Event V2 partition replacement.
+if 'silver__users.run' in dbt_ga4_monthly.task_dict and 'silver_events_v2.run' in dbt_ga4_monthly.task_dict:
+    dbt_ga4_monthly.get_task('silver__users.run') >> dbt_ga4_monthly.get_task('silver_events_v2.run')

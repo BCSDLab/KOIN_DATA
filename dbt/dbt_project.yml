@@ -12,6 +12,9 @@ seed-paths: ["seeds"]
 vars:
   gold_validation_enabled: false
   silver_logging_v1_enabled: false
+  silver_logging_v1_selective: false
+  silver_logging_v1_production_contract: {}
+  silver_logging_v1_spec_revision: c11f07d9b89ed4fa465dcc704b11c6baa19f4037
   silver_logging_validation_enabled: false
   silver_logging_v1_scopes: []
   silver_logging_v1_legacy_labels: []
