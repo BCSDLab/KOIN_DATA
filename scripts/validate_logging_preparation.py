@@ -55,7 +55,7 @@ OR EXISTS(SELECT event_id FROM actual GROUP BY 1 HAVING COUNT(*)!=1);
     (out/'silver_current_contracts.sql').write_text(head)
     negative=[('unknown','team_recruit__team_list__not_registered__click','DA1','ANDROID',None),
               ('wrong_platform','cafeteria__cafeteria__share__kakao__click','DA1','WEB',None),
-              ('wrong_route','timetable__main_category__category_navigation__timetable_entry__click','DA2','WEB','https://stage.koreatech.in/')]
+              ('wrong_route','timetable__main_category__category_navigation__timetable_entry__click','DA1','WEB','https://stage.koreatech.in/')]
     for name,label,owner,platform,path in negative:
         query="WITH inputs AS (SELECT 'bad' AS event_id,DATE '2026-11-01' AS event_dt,"+lit(label)+" AS event_label,"+lit(owner)+" AS event_name,'click' AS event_category,"+lit(platform)+" AS platform,'old' AS service_name,'old' AS funnel_stage,9 AS step_order,9 AS service_step_order,FALSE AS is_entry_event,FALSE AS is_core_action,'service' AS stage_scope,CAST("+lit(path)+" AS STRING) AS page_location) SELECT service_name,funnel_stage FROM ("+classify('inputs')+');\n'
         (out/('silver_'+name+'_rejected.sql')).write_text(query)
