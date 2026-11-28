@@ -1,3 +1,9 @@
+{# Comparison only: preserve raw labels and normalize only Android's suffix. #}
+{% macro gold_comparison_label(alias='e') %}
+case when {{ alias }}.platform='ANDROID' then regexp_replace({{ alias }}.event_label,r'_debug$','')
+  else {{ alias }}.event_label end
+{% endmacro %}
+
 {# Explicit deployment scopes, never inferred from observed MIN/MAX.
    No verified SDK-version field exists in Silver; mixed versions require exact
    evidence-backed legacy contracts. This does not classify services. #}
@@ -26,24 +32,24 @@ naming_audit as (
       -- Current retained contracts; not legacy overrides or a prefix wildcard.
       -- Reserve these exact labels before the generic grammar so a wrong owner
       -- or category cannot bypass the retained-contract check.
-      when e.event_label in ('cafeteria__cafeteria__soldout_submit',
+      when ({{ gold_comparison_label('e') }}) in ('cafeteria__cafeteria__soldout_submit',
         'cafeteria__dining__abtest__exposure','cafeteria__dining__soldout__start',
         'cafeteria__dining__soldout__select','cafeteria__dining__soldout__photo',
         'cafeteria__dining__soldout__submit','cafeteria__dining__soldout__exit')
       then if(e.event_name='DA1' and e.platform in ('WEB','ANDROID','IOS') and (
-        (e.event_label in ('cafeteria__cafeteria__soldout_submit',
+        (({{ gold_comparison_label('e') }}) in ('cafeteria__cafeteria__soldout_submit',
           'cafeteria__dining__soldout__submit') and e.event_category in ('submit','fail'))
-        or (e.event_label='cafeteria__dining__abtest__exposure' and e.event_category='exposure')
-        or (e.event_label='cafeteria__dining__soldout__select' and e.event_category='select')
-        or (e.event_label in ('cafeteria__dining__soldout__start',
+        or (({{ gold_comparison_label('e') }})='cafeteria__dining__abtest__exposure' and e.event_category='exposure')
+        or (({{ gold_comparison_label('e') }})='cafeteria__dining__soldout__select' and e.event_category='select')
+        or (({{ gold_comparison_label('e') }}) in ('cafeteria__dining__soldout__start',
           'cafeteria__dining__soldout__photo','cafeteria__dining__soldout__exit')
           and e.event_category='click')), 'approved_frozen','invalid')
       when exists(select 1 from approved_legacy_labels a where a.platform=e.platform
         and a.event_name=e.event_name and a.event_label=e.event_label
         and a.event_category=e.event_category) then 'approved_legacy'
-      when regexp_contains(e.event_label,
+      when regexp_contains(({{ gold_comparison_label('e') }}),
         r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:__[a-z][a-z0-9]*(?:_[a-z0-9]+)*){3,4}$')
-        and split(e.event_label,'__')[safe_offset(array_length(split(e.event_label,'__'))-1)]=e.event_category
+        and split(({{ gold_comparison_label('e') }}),'__')[safe_offset(array_length(split(({{ gold_comparison_label('e') }}),'__'))-1)]=e.event_category
         and e.event_category in ('click','select','scroll','swipe','submit','fail','exposure','toggle')
         then 'general'
       else 'invalid'
@@ -90,7 +96,7 @@ reasons as (
   union all
   select e.event_dt,e.platform,e.user_pseudo_id,'funnel_entry_path_unverified__cafeteria'
   from silver_events e where e.platform='IOS' and e.event_name='DA1'
-    and e.event_label='main__main__more__click'
+    and ({{ gold_comparison_label('e') }})='main__main__more__click'
   union all
   select e.event_dt,e.platform,e.user_pseudo_id,'funnel_session_key_excluded'
   from silver_events e where {{ gold_funnel_target('e') }}
