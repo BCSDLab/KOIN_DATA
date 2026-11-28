@@ -14,6 +14,7 @@ import pendulum
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.standard.sensors.external_task import ExternalTaskSensor
 from cosmos import DbtDag
+from dbt_ga4_mapping_contract import mapping_vars, mapping_contract, mapping_fingerprint, validate_mapping_snapshot
 from dbt_ga4_common import (
     SCHEDULE_TIMEZONE,
     create_cron_schedule,
@@ -31,8 +32,9 @@ from dbt_ga4_monthly_dates import (
 from dbt_ga4_silver_selection import validate_stage_silver_environment, v2_only_enabled
 
 
-def prepare_validated_monthly_window(stage_v2_required=False, **context):
+def prepare_validated_monthly_window(stage_v2_required=False, mapping_snapshot=None, **context):
     validate_stage_silver_environment(require_v2=stage_v2_required)
+    validate_mapping_snapshot(mapping_snapshot)
     return prepare_monthly_window(**context)
 
 
@@ -45,6 +47,7 @@ dbt_ga4_monthly = DbtDag(
     operator_args={
         **silver_execution_options(),
         "vars": {
+            **mapping_vars(),
             "start_date": "{{ monthly_date_var(ti.xcom_pull(task_ids='validate_dates'), 'start_date') }}",
             "end_date": "{{ monthly_date_var(ti.xcom_pull(task_ids='validate_dates'), 'end_date') }}",
             "reconcile_window": True,
@@ -83,8 +86,25 @@ with dbt_ga4_monthly:
     validate_dates = PythonOperator(
         task_id="validate_dates",
         python_callable=prepare_validated_monthly_window,
-        op_kwargs={"stage_v2_required": v2_only_enabled()},
+        op_kwargs={"stage_v2_required": v2_only_enabled(),
+                   "mapping_snapshot": mapping_fingerprint(mapping_contract())},
     )
     validate_dates >> wait_for_daily
+    _stage_write_ready = wait_for_daily
+    if v2_only_enabled():
+        from airflow.providers.standard.sensors.python import PythonSensor
+        from dbt_ga4_late_runtime import stage_sources_ready
+        stage_sources = PythonSensor(
+            task_id="wait_for_stage_monthly_sources",
+            python_callable=stage_sources_ready,
+            op_kwargs={
+                "start_date": "{{ monthly_date_var(ti.xcom_pull(task_ids='validate_dates'), 'start_date') }}",
+                "end_date": "{{ monthly_date_var(ti.xcom_pull(task_ids='validate_dates'), 'end_date') }}",
+            },
+            mode="reschedule",poke_interval=900,timeout=18*60*60,
+            pool="default_pool",
+        )
+        wait_for_daily >> stage_sources
+        _stage_write_ready = stage_sources
     for _root in _dbt_root_tasks:
-        wait_for_daily >> _root
+        _stage_write_ready >> _root

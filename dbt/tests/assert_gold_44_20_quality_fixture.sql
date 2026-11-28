@@ -1,5 +1,5 @@
 {{ config(tags=['gold_44_20_fixture']) }}
-{% set fixture = {'build_id':'quality_fixture','snapshot_at':'2026-12-01T00:00:00Z','computed_at':'2026-12-01T00:00:00Z','logging_start_dt':'2026-10-01','event_complete_start_dt':'2026-10-01','event_complete_dt':'2026-11-30','metric_start_dt':'2026-10-01','metric_end_dt':'2026-11-30','naming_scopes':[{'platform':'WEB','event_name':'DA1','start_dt':'2026-10-01','end_dt':'2026-11-30'}],'approved_legacy_labels':[{'platform':'WEB','event_name':'DA1','event_label':'old_approved','event_category':'click'}]} %}
+{% set fixture = {'build_id':'quality_fixture','snapshot_at':'2026-12-01T00:00:00Z','computed_at':'2026-12-01T00:00:00Z','logging_start_dt':'2026-10-01','event_complete_start_dt':'2026-10-01','event_complete_dt':'2026-11-30','metric_start_dt':'2026-10-01','metric_end_dt':'2026-11-30','naming_scopes':[{'platform':'ANDROID','event_name':'DA1','start_dt':'2026-10-01','end_dt':'2026-11-30'},{'platform':'WEB','event_name':'DA1','start_dt':'2026-10-01','end_dt':'2026-11-30'}],'approved_legacy_labels':[{'platform':'WEB','event_name':'DA1','event_label':'old_approved','event_category':'click'}]} %}
 with {{ gold_fixture_ctes() }},
 silver_events as (
   select 'general' as event_id,date '2026-10-01' as event_dt,'WEB' as platform,'DA1' as event_name,
@@ -9,6 +9,9 @@ silver_events as (
   union all select 'wrong_frozen_category',date '2026-10-01','WEB','DA1','cafeteria__cafeteria__soldout_submit','click'
   union all select 'unknown',date '2026-10-01','WEB','DA1','old_unknown','click'
   union all select 'approved',date '2026-10-01','WEB','DA1','old_approved','click'
+  union all select 'android_debug',date '2026-10-01','ANDROID','DA1','bus__bus__search__click_debug','click'
+  union all select 'web_debug',date '2026-10-01','WEB','DA1','bus__bus__search__click_debug','click'
+  union all select 'android_wrong_category',date '2026-10-01','ANDROID','DA1','bus__bus__search__click_debug','submit'
   union all select 'other_platform',date '2026-10-01','ANDROID','DA1','old_unknown','click'
   union all select 'before_scope',date '2026-09-30','WEB','DA1','old_unknown','click'
   union all select 'category_mismatch',date '2026-10-01','WEB','DA1','bus__bus__search__click','submit'
@@ -28,7 +31,9 @@ expected as (
   select 'general' as event_id,'general' as expected
   union all select 'frozen','approved_frozen' union all select 'frozen_fail','approved_frozen'
   union all select 'wrong_frozen_category','invalid' union all select 'unknown','invalid'
-  union all select 'approved','approved_legacy' union all select 'other_platform','outside_scope'
+  union all select 'approved','approved_legacy' union all select 'other_platform','invalid'
+  union all select 'android_debug','general' union all select 'web_debug','invalid'
+  union all select 'android_wrong_category','invalid'
   union all select 'before_scope','outside_scope' union all select 'category_mismatch','invalid'
   union all select 'empty_token','invalid' union all select 'bus_destination','general'
   union all select 'other_owner','outside_scope'
