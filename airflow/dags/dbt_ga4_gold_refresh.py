@@ -29,6 +29,15 @@ def refresh(run_key, end_date):
     script=Path('/opt/airflow/dbt/_gold_refresh/scripts/gold_production_refresh.py')
     env=dict(os.environ)
     env.pop('PYTHONPATH',None)  # dbt plugin discovery must not import Airflow DAG modules.
+    if p.get('services_enabled') is True:
+        env['KOIN_DATA_GOLD_ALL_SERVICES_ENABLED']='true'
+    else:
+        env.pop('KOIN_DATA_GOLD_ALL_SERVICES_ENABLED',None)
+    # 환경 상속만으로 저장 구조를 바꾸지 않는다. 전환 검증 후 승인 파일로 선택한다.
+    layout=p.get('storage_layout','four_table_v1')
+    if layout not in ('four_table_v1','two_table_v1') or (layout=='two_table_v1' and p.get('services_enabled') is not True):
+        raise ValueError('Invalid Gold storage layout approval')
+    env['KOIN_DATA_GOLD_STORAGE_LAYOUT']=layout
     subprocess.run(['/home/airflow/dbt-venv/bin/python',str(script),
         '--state-dir','/opt/airflow/logs/gold-refresh','--run-key',run_key,
         '--end-date',end_date,'--max-bytes',str(p['max_bytes']),'--execute'],check=True,env=env)

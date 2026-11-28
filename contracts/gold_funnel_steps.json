@@ -1,0 +1,3137 @@
+{
+  "spec_repository": "BCSDLab/KOIN_DATA_LOGGING",
+  "spec_revision": "c11f07d9b89ed4fa465dcc704b11c6baa19f4037",
+  "version": "github_current_service_entry_v1",
+  "scope": "Gold only; existing main-start funnel kept separately",
+  "session_policy": {
+    "same_user": true,
+    "same_platform": true,
+    "same_ga_session_id": true,
+    "strict_timestamp_order": true,
+    "deduplicate_users_across_period": true,
+    "completed_sessions_only": true,
+    "inactivity_minutes": null,
+    "late_arrival_hours": null,
+    "unresolved_session_policy_blocks_publication": true
+  },
+  "publication_verified": false,
+  "funnels": [
+    {
+      "funnel_id": "service_entry_01",
+      "reporting_service_key": "01",
+      "title": "주변상점 전화 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "상점 진입 클릭",
+          "contracts": [
+            {
+              "label": "main__main__shop_entry__main_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-9-주변-상점-전체보기-클릭.md",
+              "source_description": "기존 모바일 홈의 주변 상점 전체보기 버튼을 눌러 상점 목록으로 진입할 때 기록한다. 개별 상점 카테고리 선택·많이 찾는 상점 카드는 포함하지 않는다. WEB 리디자인에서는 별도 전체보기 버튼이 미확인이므로 인기 상점 카드에 이 라벨을 적용하지 않는다."
+            },
+            {
+              "label": "main__main__shop_entry__main_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-9-주변-상점-전체보기-클릭.md",
+              "source_description": "기존 모바일 홈의 주변 상점 전체보기 버튼을 눌러 상점 목록으로 진입할 때 기록한다. 개별 상점 카테고리 선택·많이 찾는 상점 카드는 포함하지 않는다. WEB 리디자인에서는 별도 전체보기 버튼이 미확인이므로 인기 상점 카드에 이 라벨을 적용하지 않는다."
+            },
+            {
+              "label": "main__main__shop_entry__main_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-9-주변-상점-전체보기-클릭.md",
+              "source_description": "기존 모바일 홈의 주변 상점 전체보기 버튼을 눌러 상점 목록으로 진입할 때 기록한다. 개별 상점 카테고리 선택·많이 찾는 상점 카드는 포함하지 않는다. WEB 리디자인에서는 별도 전체보기 버튼이 미확인이므로 인기 상점 카드에 이 라벨을 적용하지 않는다."
+            },
+            {
+              "label": "shop__main__shop_entry__popular_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "많이 찾는 상점 둘러보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-10-많이-찾는-상점-둘러보기-클릭.md",
+              "source_description": "메인 화면의 많이 찾는 상점 둘러보기 버튼을 클릭할 때 기록한다. 주변상점 제목·전체보기 및 개별 카테고리 카드 클릭과 구분한다."
+            },
+            {
+              "label": "shop__main__shop_entry__popular_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "많이 찾는 상점 둘러보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-10-많이-찾는-상점-둘러보기-클릭.md",
+              "source_description": "메인 화면의 많이 찾는 상점 둘러보기 버튼을 클릭할 때 기록한다. 주변상점 제목·전체보기 및 개별 카테고리 카드 클릭과 구분한다."
+            },
+            {
+              "label": "shop__main__shop_entry__popular_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "많이 찾는 상점 둘러보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-10-많이-찾는-상점-둘러보기-클릭.md",
+              "source_description": "메인 화면의 많이 찾는 상점 둘러보기 버튼을 클릭할 때 기록한다. 주변상점 제목·전체보기 및 개별 카테고리 카드 클릭과 구분한다."
+            },
+            {
+              "label": "shop__header__shop_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/01-주변상점/1-3-헤더-→-주변상점-(클릭).md",
+              "source_description": "헤더에서 주변 상점 클릭"
+            },
+            {
+              "label": "shop__footer__shop_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/01-주변상점/1-4-푸터-→-주변상점-(클릭).md",
+              "source_description": "푸터에서 주변 상점 클릭"
+            },
+            {
+              "label": "shop__main_category__category_navigation__shop_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 주변상점 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "shop__main_category__category_navigation__shop_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 주변상점 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "shop__main_category__category_navigation__shop_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "주변상점",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 주변상점 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "상세 진입 클릭",
+          "contracts": [
+            {
+              "label": "shop__shop_list__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_list"
+              ],
+              "source_path": "event-log/01-주변상점/3-1-상점-카테고리-→-상점상세-(클릭).md",
+              "source_description": "상점 목록 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            },
+            {
+              "label": "shop__shop_list__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_list"
+              ],
+              "source_path": "event-log/01-주변상점/3-1-상점-카테고리-→-상점상세-(클릭).md",
+              "source_description": "상점 목록 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            },
+            {
+              "label": "shop__shop_list__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_list"
+              ],
+              "source_path": "event-log/01-주변상점/3-1-상점-카테고리-→-상점상세-(클릭).md",
+              "source_description": "상점 목록 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            },
+            {
+              "label": "shop__shop_search__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_search"
+              ],
+              "source_path": "event-log/01-주변상점/2-22-검색-결과-→-상점-상세-(클릭).md",
+              "source_description": "상점 검색 결과에서 상점을 선택해 해당 상점 상세 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "shop__shop_search__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_search"
+              ],
+              "source_path": "event-log/01-주변상점/2-22-검색-결과-→-상점-상세-(클릭).md",
+              "source_description": "상점 검색 결과에서 상점을 선택해 해당 상점 상세 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "shop__shop_benefit__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_benefit"
+              ],
+              "source_path": "event-log/01-주변상점/4-4-전화-주문-혜택-상점상세-페이지(클릭).md",
+              "source_description": "전화 주문 혜택 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            },
+            {
+              "label": "shop__shop_benefit__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_benefit"
+              ],
+              "source_path": "event-log/01-주변상점/4-4-전화-주문-혜택-상점상세-페이지(클릭).md",
+              "source_description": "전화 주문 혜택 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            },
+            {
+              "label": "shop__shop_benefit__shop_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_benefit"
+              ],
+              "source_path": "event-log/01-주변상점/4-4-전화-주문-혜택-상점상세-페이지(클릭).md",
+              "source_description": "전화 주문 혜택 화면에서 가게를 클릭해 상점 상세 화면으로 들어가는 경우"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "전화 버튼 클릭",
+          "contracts": [
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/3-2-상점상세-전화-(클릭).md",
+              "source_description": "상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            },
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/4-5-전화-주문-혜택-상점상세-전화-(클릭).md",
+              "source_description": "전화 주문 혜택 화면을 거쳐 들어간 상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            },
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/3-2-상점상세-전화-(클릭).md",
+              "source_description": "상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            },
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/4-5-전화-주문-혜택-상점상세-전화-(클릭).md",
+              "source_description": "전화 주문 혜택 화면을 거쳐 들어간 상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            },
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/3-2-상점상세-전화-(클릭).md",
+              "source_description": "상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            },
+            {
+              "label": "shop__shop_detail__contact__phone__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "shop",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "shop_detail"
+              ],
+              "source_path": "event-log/01-주변상점/4-5-전화-주문-혜택-상점상세-전화-(클릭).md",
+              "source_description": "전화 주문 혜택 화면을 거쳐 들어간 상점 상세 화면에서 전화 버튼을 클릭하는 경우"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_02",
+      "reporting_service_key": "02",
+      "title": "복덕방 전화 문의 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "복덕방 진입 클릭",
+          "contracts": [
+            {
+              "label": "real_estate__header__real_estate_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "복덕방",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/02-복덕방/1-1-헤더_복덕방-진입(클릭).md",
+              "source_description": "웹 상단 헤더의 서비스 메뉴에서 복덕방을 클릭해 복덕방 목록 화면으로 들어가는 경우"
+            },
+            {
+              "label": "real_estate__footer__real_estate_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "복덕방",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/02-복덕방/1-2-푸터_복덕방-진입-(클릭).md",
+              "source_description": "웹 하단 푸터에서 복덕방을 클릭해 복덕방 목록 화면으로 들어가는 경우"
+            },
+            {
+              "label": "real_estate__main_category__category_navigation__real_estate_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "복덕방",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 복덕방 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "real_estate__main_category__category_navigation__real_estate_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "복덕방",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 복덕방 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "real_estate__main_category__category_navigation__real_estate_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "real_estate",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "복덕방",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 복덕방 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "매물 상세 진입 클릭",
+          "contracts": [
+            {
+              "label": "real_estate__room_list__room_detail__button_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "room_list"
+              ],
+              "source_path": "event-log/02-복덕방/2-1-1-복덕방-미리보기_매물-상세보기-버튼-클릭.md",
+              "source_description": "앱 복덕방 지도·목록에서 선택한 매물의 미리보기 패널에 있는 보라색 ‘매물 상세보기’ 버튼을 누를 때 클릭 1회당 기록한다. 클릭 시 선택한 매물의 상세 화면 진입을 요청한다."
+            },
+            {
+              "label": "real_estate__room_list__room_detail__button_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "room_list"
+              ],
+              "source_path": "event-log/02-복덕방/2-1-1-복덕방-미리보기_매물-상세보기-버튼-클릭.md",
+              "source_description": "앱 복덕방 지도·목록에서 선택한 매물의 미리보기 패널에 있는 보라색 ‘매물 상세보기’ 버튼을 누를 때 클릭 1회당 기록한다. 클릭 시 선택한 매물의 상세 화면 진입을 요청한다."
+            },
+            {
+              "label": "real_estate__room_list__room_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "room_list"
+              ],
+              "source_path": "event-log/02-복덕방/2-1-복덕방-목록_방-카드-(클릭)-추가된-로깅.md",
+              "source_description": "복덕방 목록에서 직접 상세로 이동하는 방 카드"
+            },
+            {
+              "label": "real_estate__room_list__room_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "room_list"
+              ],
+              "source_path": "event-log/02-복덕방/2-1-복덕방-목록_방-카드-(클릭)-추가된-로깅.md",
+              "source_description": "복덕방 목록에서 직접 상세로 이동하는 방 카드"
+            },
+            {
+              "label": "real_estate__room_list__room_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "room_list"
+              ],
+              "source_path": "event-log/02-복덕방/2-1-복덕방-목록_방-카드-(클릭)-추가된-로깅.md",
+              "source_description": "복덕방 목록에서 직접 상세로 이동하는 방 카드"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "전화 문의 버튼 클릭",
+          "contracts": [
+            {
+              "label": "real_estate__room_detail__contact__call__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화 문의하기",
+              "allowed_values": [],
+              "screen_views": [
+                "room_detail"
+              ],
+              "source_path": "event-log/02-복덕방/3-5-복덕방-상세_전화-문의하기-클릭-(모바일).md",
+              "source_description": "모바일 복덕방 상세 하단의 전화 문의하기 버튼을 눌러 전화 앱 또는 통화 확인 화면으로 이동을 시도할 때 클릭 1회당 기록한다."
+            },
+            {
+              "label": "real_estate__room_detail__contact__call__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "real_estate",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화 문의하기",
+              "allowed_values": [],
+              "screen_views": [
+                "room_detail"
+              ],
+              "source_path": "event-log/02-복덕방/3-5-복덕방-상세_전화-문의하기-클릭-(모바일).md",
+              "source_description": "모바일 복덕방 상세 하단의 전화 문의하기 버튼을 눌러 전화 앱 또는 통화 확인 화면으로 이동을 시도할 때 클릭 1회당 기록한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_06",
+      "reporting_service_key": "06",
+      "title": "식단 선택 후 공유",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "식단 진입 클릭",
+          "contracts": [
+            {
+              "label": "main__main__meal__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-3-메인-식단-진입-클릭.md",
+              "source_description": "메인 화면의 식단 제목·전체보기·더보기·일반 식단 카드 본문을 클릭해 식단 화면으로 진입할 때 기록한다. WEB·WEB (모바일)·ANDROID·IOS에 같은 계약을 적용한다. 코너 탭 선택과 단순 노출은 제외하며 한 번의 클릭에 한 번만 전송한다."
+            },
+            {
+              "label": "main__main__meal__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-3-메인-식단-진입-클릭.md",
+              "source_description": "메인 화면의 식단 제목·전체보기·더보기·일반 식단 카드 본문을 클릭해 식단 화면으로 진입할 때 기록한다. WEB·WEB (모바일)·ANDROID·IOS에 같은 계약을 적용한다. 코너 탭 선택과 단순 노출은 제외하며 한 번의 클릭에 한 번만 전송한다."
+            },
+            {
+              "label": "main__main__meal__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-3-메인-식단-진입-클릭.md",
+              "source_description": "메인 화면의 식단 제목·전체보기·더보기·일반 식단 카드 본문을 클릭해 식단 화면으로 진입할 때 기록한다. WEB·WEB (모바일)·ANDROID·IOS에 같은 계약을 적용한다. 코너 탭 선택과 단순 노출은 제외하며 한 번의 클릭에 한 번만 전송한다."
+            },
+            {
+              "label": "cafeteria__header__cafeteria_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "식단",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/06-식단/2-1.-헤더_식단_클릭.md",
+              "source_description": "웹 상단 헤더에서 식단을 클릭해 식단 화면으로 들어가는 경우"
+            },
+            {
+              "label": "cafeteria__footer__cafeteria_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "식단",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/06-식단/2-2.-푸터_식단_클릭.md",
+              "source_description": "웹 하단 푸터에서 식단을 클릭해 식단 화면으로 들어가는 경우"
+            },
+            {
+              "label": "cafeteria__main_category__category_navigation__cafeteria_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "식단",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 식단 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "cafeteria__main_category__category_navigation__cafeteria_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "식단",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 식단 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "cafeteria__main_category__category_navigation__cafeteria_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "cafeteria",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "식단",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 식단 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "식사 시간 선택",
+          "contracts": [
+            {
+              "label": "cafeteria__cafeteria__meal_time__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "ANDROID",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "cafeteria"
+              ],
+              "source_path": "event-log/06-식단/3-1.-식단_식사시간-선택-(클릭)-3-2·3-3-통합.md",
+              "source_description": "식단 화면에서 아침 / 점심 / 저녁 탭(web은 식사 시간 드롭다운) 중 하나를 선택해 해당 식사 시간의 식단을 보는 경우 (기존 3-1·3-2·3-3을 하나로 통합)"
+            },
+            {
+              "label": "cafeteria__cafeteria__meal_time__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "IOS",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "cafeteria"
+              ],
+              "source_path": "event-log/06-식단/3-1.-식단_식사시간-선택-(클릭)-3-2·3-3-통합.md",
+              "source_description": "식단 화면에서 아침 / 점심 / 저녁 탭(web은 식사 시간 드롭다운) 중 하나를 선택해 해당 식사 시간의 식단을 보는 경우 (기존 3-1·3-2·3-3을 하나로 통합)"
+            },
+            {
+              "label": "cafeteria__cafeteria__meal_time__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "WEB",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "cafeteria"
+              ],
+              "source_path": "event-log/06-식단/3-1.-식단_식사시간-선택-(클릭)-3-2·3-3-통합.md",
+              "source_description": "식단 화면에서 아침 / 점심 / 저녁 탭(web은 식사 시간 드롭다운) 중 하나를 선택해 해당 식사 시간의 식단을 보는 경우 (기존 3-1·3-2·3-3을 하나로 통합)"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "메뉴 공유 클릭",
+          "contracts": [
+            {
+              "label": "cafeteria__cafeteria__share__kakao__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공유하기",
+              "allowed_values": [],
+              "screen_views": [
+                "cafeteria"
+              ],
+              "source_path": "event-log/06-식단/3-8.-(Android-iOS)-식단_카카오톡_공유하기_클릭.md",
+              "source_description": "식단 화면에서 카카오톡 공유하기 버튼을 눌러 식단을 공유하는 경우 (식단 퍼널 마지막 단계)"
+            },
+            {
+              "label": "cafeteria__cafeteria__share__kakao__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "cafeteria",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공유하기",
+              "allowed_values": [],
+              "screen_views": [
+                "cafeteria"
+              ],
+              "source_path": "event-log/06-식단/3-8.-(Android-iOS)-식단_카카오톡_공유하기_클릭.md",
+              "source_description": "식단 화면에서 카카오톡 공유하기 버튼을 눌러 식단을 공유하는 경우 (식단 퍼널 마지막 단계)"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "식사 시간 선택을 거친 공유 경로만 평가합니다. 홈 코너 선택은 식단 진입이 아닙니다. 공유 완료를 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_07",
+      "reporting_service_key": "07",
+      "title": "버스 노선 검색",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "노선 조회 진입 클릭",
+          "contracts": [
+            {
+              "label": "bus__main__bus_entry__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "버스 노선 조회",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-8-버스-노선-클릭.md",
+              "source_description": "메인 화면 교통 영역에서 버스 노선 조회 카드를 클릭해 버스 교통편 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__main__bus_entry__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "버스 노선 조회",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-8-버스-노선-클릭.md",
+              "source_description": "메인 화면 교통 영역에서 버스 노선 조회 카드를 클릭해 버스 교통편 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__main__bus_entry__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "버스 노선 조회",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-8-버스-노선-클릭.md",
+              "source_description": "메인 화면 교통 영역에서 버스 노선 조회 카드를 클릭해 버스 교통편 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__header__route__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "버스 교통편",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/07-버스/2-3.-헤더_버스-교통편_클릭.md",
+              "source_description": "웹 상단 헤더에서 버스 교통편을 클릭해 버스 교통편 조회 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__footer__route__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "버스 교통편",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/07-버스/2-4.-푸터_버스-교통편_클릭.md",
+              "source_description": "웹 하단 푸터에서 버스 교통편을 클릭해 버스 교통편 조회 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__main_category__category_navigation__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "교통편 조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 교통편 조회하기 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "bus__main_category__category_navigation__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "교통편 조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 교통편 조회하기 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "bus__main_category__category_navigation__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "교통편 조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 교통편 조회하기 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "출발 또는 도착지 확인",
+          "contracts": [
+            {
+              "label": "bus__bus_search__search__departure_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "ANDROID",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-2.-출발지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 출발지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            },
+            {
+              "label": "bus__bus_search__search__departure_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "IOS",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-2.-출발지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 출발지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            },
+            {
+              "label": "bus__bus_search__search__departure_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-2.-출발지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 출발지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            },
+            {
+              "label": "bus__bus_search__search__arrival_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "ANDROID",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-4.-도착지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 목적지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            },
+            {
+              "label": "bus__bus_search__search__arrival_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "IOS",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-4.-도착지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 목적지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            },
+            {
+              "label": "bus__bus_search__search__arrival_confirm__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-4.-도착지_확인_클릭.md",
+              "source_description": "버스 교통편 화면에서 목적지를 고르고 확인하는 경우 (WEB은 드롭다운에서 선택)"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "경로 검색 클릭",
+          "contracts": [
+            {
+              "label": "bus__bus_search__search__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-6.-조회하기_클릭.md",
+              "source_description": "버스 교통편 화면에서 조회하기를 클릭해 조회 결과 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__bus_search__search__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-6.-조회하기_클릭.md",
+              "source_description": "버스 교통편 화면에서 조회하기를 클릭해 조회 결과 화면으로 들어가는 경우"
+            },
+            {
+              "label": "bus__bus_search__search__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "bus",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "조회하기",
+              "allowed_values": [],
+              "screen_views": [
+                "bus_search"
+              ],
+              "source_path": "event-log/07-버스/5-6.-조회하기_클릭.md",
+              "source_description": "버스 교통편 화면에서 조회하기를 클릭해 조회 결과 화면으로 들어가는 경우"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "시간표·셔틀 탑승권·PC 교통 제목은 노선 검색의 진입 단계에 포함하지 않습니다. 장소 확인은 출발 또는 도착 중 한 번입니다."
+    },
+    {
+      "funnel_id": "service_entry_08",
+      "reporting_service_key": "08",
+      "title": "공지사항 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "공지 진입 클릭",
+          "contracts": [
+            {
+              "label": "board__main__notice_entry__more_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항 더보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/08-게시판/1-1.메인_공지사항_더보기_클.md",
+              "source_description": "메인 화면 공지사항 영역의 더보기 버튼 클릭."
+            },
+            {
+              "label": "board__main__notice_entry__title_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/08-게시판/1-2.-메인_공지사항_클릭.md",
+              "source_description": "메인 화면 공지사항 영역의 제목(공지사항) 클릭."
+            },
+            {
+              "label": "board__header__notice_entry__header_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/08-게시판/2-1.-헤더_공지사항_클릭.md",
+              "source_description": "웹 헤더의 공지사항 메뉴 클릭."
+            },
+            {
+              "label": "board__footer__notice_entry__footer_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/08-게시판/2-2.-푸터_공지사항_클릭.md",
+              "source_description": "웹 푸터의 공지사항 메뉴 클릭."
+            },
+            {
+              "label": "main__main__notice_entry__navigation_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/2-3-네비게이션-바-게시판-클릭.md",
+              "source_description": "앱 하단 네비게이션 바에서  공지사항(게시판) 항목 클릭."
+            },
+            {
+              "label": "main__main__notice_entry__navigation_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/2-3-네비게이션-바-게시판-클릭.md",
+              "source_description": "앱 하단 네비게이션 바에서  공지사항(게시판) 항목 클릭."
+            },
+            {
+              "label": "main__main__notice_entry__navigation_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "공지사항",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/2-3-네비게이션-바-게시판-클릭.md",
+              "source_description": "앱 하단 네비게이션 바에서  공지사항(게시판) 항목 클릭."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "공지 상세 진입 클릭",
+          "contracts": [
+            {
+              "label": "board__main_notice__notice_detail__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main_notice"
+              ],
+              "source_path": "event-log/08-게시판/3-3·4-3.-공지사항_상세_클릭-(웹·앱).md",
+              "source_description": "공지사항 목록(화면)에서 공지 하나를 클릭/선택해 상세로 진입. 웹(3-3: 공지사항 화면의 공지 하나 클릭)과 앱(4-3: 공지사항 목록 중 공지 선택) 공통"
+            },
+            {
+              "label": "board__main_notice__notice_detail__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main_notice"
+              ],
+              "source_path": "event-log/08-게시판/3-3·4-3.-공지사항_상세_클릭-(웹·앱).md",
+              "source_description": "공지사항 목록(화면)에서 공지 하나를 클릭/선택해 상세로 진입. 웹(3-3: 공지사항 화면의 공지 하나 클릭)과 앱(4-3: 공지사항 목록 중 공지 선택) 공통"
+            },
+            {
+              "label": "board__main_notice__notice_detail__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main_notice"
+              ],
+              "source_path": "event-log/08-게시판/3-3·4-3.-공지사항_상세_클릭-(웹·앱).md",
+              "source_description": "공지사항 목록(화면)에서 공지 하나를 클릭/선택해 상세로 진입. 웹(3-3: 공지사항 화면의 공지 하나 클릭)과 앱(4-3: 공지사항 목록 중 공지 선택) 공통"
+            },
+            {
+              "label": "board__main_notice__notice_detail__popular_post_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main_notice"
+              ],
+              "source_path": "event-log/08-게시판/3-1.-공지사항_가장-많이-본-게시물_클릭.md",
+              "source_description": "공지사항 화면에서 가장 많이 본 게시물 영역의 게시글 클릭."
+            },
+            {
+              "label": "board__notice_search__notice_detail__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "notice_search"
+              ],
+              "source_path": "event-log/08-게시판/6-4.-공지글-검색_공지상세_클릭.md",
+              "source_description": "공지글 검색 화면에서 검색된 공지 클릭"
+            },
+            {
+              "label": "board__notice_search__notice_detail__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "board",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "notice_search"
+              ],
+              "source_path": "event-log/08-게시판/6-4.-공지글-검색_공지상세_클릭.md",
+              "source_description": "공지글 검색 화면에서 검색된 공지 클릭"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "검색 여부와 관계없이 같은 기본 경로를 평가합니다. 검색은 필수 단계가 아니며 별도 퍼널 인원을 더하지 않습니다. 버튼 클릭은 실제 열람·파일 저장 완료와 구분합니다."
+    },
+    {
+      "funnel_id": "service_entry_11",
+      "reporting_service_key": "11",
+      "title": "콜밴팟 모집 등록 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "모집 목록 진입 클릭",
+          "contracts": [
+            {
+              "label": "callvan__main__callvan_entry__recruitment_list_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "콜밴팟 모집보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-6-콜벤팟-모집-보기-클릭.md",
+              "source_description": "메인 교통 영역에서 콜밴팟 모집 보기를 클릭한다."
+            },
+            {
+              "label": "callvan__main__callvan_entry__recruitment_list_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "콜밴팟 모집보기",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-6-콜벤팟-모집-보기-클릭.md",
+              "source_description": "메인 교통 영역에서 콜밴팟 모집 보기를 클릭한다."
+            },
+            {
+              "label": "callvan__main_category__category_navigation__callvan_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "콜벤팟 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 콜밴팟 모집 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "callvan__main_category__category_navigation__callvan_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "콜벤팟 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 콜밴팟 모집 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "callvan__main_category__category_navigation__callvan_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "callvan",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "콜벤팟 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 콜밴팟 모집 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "모집 작성 진입 클릭",
+          "contracts": [
+            {
+              "label": "callvan__callvan_list__callvan_write__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "모집하기",
+              "allowed_values": [],
+              "screen_views": [
+                "callvan_list"
+              ],
+              "source_path": "event-log/11-콜밴팟/2-9·3-6-콜밴팟-목록-→-모집하기.md",
+              "source_description": "콜밴팟 목록의 ‘모집하기’ 버튼을 클릭한다. (2-9: 목록에서 모집하기 클릭 / 3-6: 리디자인 메인의 ‘모집 보기’로 목록에 진입한 뒤 목록의 ‘모집하기’ 클릭. 이벤트는 두 번째 클릭에서 발생하며 두 진입 경로는 같은 클릭이므로 중복 전송하지 않는다.)"
+            },
+            {
+              "label": "callvan__callvan_list__callvan_write__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "모집하기",
+              "allowed_values": [],
+              "screen_views": [
+                "callvan_list"
+              ],
+              "source_path": "event-log/11-콜밴팟/2-9·3-6-콜밴팟-목록-→-모집하기.md",
+              "source_description": "콜밴팟 목록의 ‘모집하기’ 버튼을 클릭한다. (2-9: 목록에서 모집하기 클릭 / 3-6: 리디자인 메인의 ‘모집 보기’로 목록에 진입한 뒤 목록의 ‘모집하기’ 클릭. 이벤트는 두 번째 클릭에서 발생하며 두 진입 경로는 같은 클릭이므로 중복 전송하지 않는다.)"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "모집 등록 버튼 클릭",
+          "contracts": [
+            {
+              "label": "callvan__callvan_write__callvan_write__confirm__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "작성 완료",
+              "allowed_values": [],
+              "screen_views": [
+                "callvan_write"
+              ],
+              "source_path": "event-log/11-콜밴팟/3-4-콜밴팟-모집-작성-완료.md",
+              "source_description": "모집글 작성 화면에서 작성 완료 버튼을 클릭한다."
+            },
+            {
+              "label": "callvan__callvan_write__callvan_write__confirm__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "callvan",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "작성 완료",
+              "allowed_values": [],
+              "screen_views": [
+                "callvan_write"
+              ],
+              "source_path": "event-log/11-콜밴팟/3-4-콜밴팟-모집-작성-완료.md",
+              "source_description": "모집글 작성 화면에서 작성 완료 버튼을 클릭한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "참여 확인의 예·아니요 응답은 모집 등록 성공으로 사용하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_12",
+      "reporting_service_key": "12",
+      "title": "학교 부서 전화번호 복사",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "부서 정보 진입 클릭",
+          "contracts": [
+            {
+              "label": "department__header__department_entry__header_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "학교 부서 정보",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-0-학교-부서-정보-접근-(헤더-진입).md",
+              "source_description": ""
+            },
+            {
+              "label": "department__footer__department_entry__footer_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "학교 부서 정보",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-0-1-학교-부서-정보-접근-(푸터-진입).md",
+              "source_description": ""
+            },
+            {
+              "label": "department__main_category__category_navigation__department_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "학교 부서 정보",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 학교 부서 정보 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "department__main_category__category_navigation__department_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "학교 부서 정보",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 학교 부서 정보 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "department__main_category__category_navigation__department_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "department",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "학교 부서 정보",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "카테고리의 학교 부서 정보 메뉴를 클릭해 해당 화면으로 진입할 때 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "전화번호 복사 클릭",
+          "contracts": [
+            {
+              "label": "department__department_main__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_main"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "분류 화면의 페이지 내 검색 결과 카드에서 전화번호 복사를 클릭한다."
+            },
+            {
+              "label": "department__department_main__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_main"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "분류 화면의 페이지 내 검색 결과 카드에서 전화번호 복사를 클릭한다."
+            },
+            {
+              "label": "department__department_main__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_main"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "분류 화면의 페이지 내 검색 결과 카드에서 전화번호 복사를 클릭한다."
+            },
+            {
+              "label": "department__department_list__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_list"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "부서 목록 카드에서 전화번호 복사 버튼을 클릭한다."
+            },
+            {
+              "label": "department__department_list__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_list"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "부서 목록 카드에서 전화번호 복사 버튼을 클릭한다."
+            },
+            {
+              "label": "department__department_list__contact__phone_copy__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "department",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "전화번호 복사",
+              "allowed_values": [],
+              "screen_views": [
+                "department_list"
+              ],
+              "source_path": "event-log/12-학교-부서-정보/1-3-전화번호-복사.md",
+              "source_description": "부서 목록 카드에서 전화번호 복사 버튼을 클릭한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_13",
+      "reporting_service_key": "13",
+      "title": "팀원 모집 지원 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "팀원 모집 진입 클릭",
+          "contracts": [
+            {
+              "label": "team_recruit__header__team_recruit_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "팀원 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/13-팀원-모집/12.-헤더_팀원-모집-진입-(클릭)-추가된-로깅.md",
+              "source_description": "웹 상단 헤더의 서비스 메뉴에서 팀원 모집을 클릭해 팀원 모집 목록 화면으로 들어가는 경우"
+            },
+            {
+              "label": "team_recruit__footer__team_recruit_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "팀원 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/13-팀원-모집/13.-푸터_팀원-모집-진입-(클릭)-추가된-로깅.md",
+              "source_description": "웹 하단 푸터의 메뉴에서 팀원 모집을 클릭해 팀원 모집 목록 화면으로 들어가는 경우"
+            },
+            {
+              "label": "team_recruit__main_category__category_navigation__team_recruit_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "팀원 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 팀원 모집 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "team_recruit__main_category__category_navigation__team_recruit_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "팀원 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 팀원 모집 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "team_recruit__main_category__category_navigation__team_recruit_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "팀원 모집",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 팀원 모집 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "모집 상세 진입 클릭",
+          "contracts": [
+            {
+              "label": "team_recruit__team_list__team_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_list"
+              ],
+              "source_path": "event-log/13-팀원-모집/3.-게시글-클릭.md",
+              "source_description": "팀원 모집 목록 화면에서 모집글 카드를 클릭해 모집글 상세 화면(/team/recruitment/{id})으로 들어가는 경우"
+            },
+            {
+              "label": "team_recruit__team_list__team_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_list"
+              ],
+              "source_path": "event-log/13-팀원-모집/3.-게시글-클릭.md",
+              "source_description": "팀원 모집 목록 화면에서 모집글 카드를 클릭해 모집글 상세 화면(/team/recruitment/{id})으로 들어가는 경우"
+            },
+            {
+              "label": "team_recruit__team_list__team_detail__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_list"
+              ],
+              "source_path": "event-log/13-팀원-모집/3.-게시글-클릭.md",
+              "source_description": "팀원 모집 목록 화면에서 모집글 카드를 클릭해 모집글 상세 화면(/team/recruitment/{id})으로 들어가는 경우"
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "지원 화면 진입 클릭",
+          "contracts": [
+            {
+              "label": "team_recruit__team_detail__team_apply__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_detail"
+              ],
+              "source_path": "event-log/13-팀원-모집/4.-모집글-상세.md",
+              "source_description": "모집글 상세 화면 하단의 지원하기 버튼을 클릭해 지원서 작성 화면으로 들어가는 경우 (비로그인이면 로그인 안내 팝업이 뜸)"
+            },
+            {
+              "label": "team_recruit__team_detail__team_apply__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_detail"
+              ],
+              "source_path": "event-log/13-팀원-모집/4.-모집글-상세.md",
+              "source_description": "모집글 상세 화면 하단의 지원하기 버튼을 클릭해 지원서 작성 화면으로 들어가는 경우 (비로그인이면 로그인 안내 팝업이 뜸)"
+            },
+            {
+              "label": "team_recruit__team_detail__team_apply__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "team_detail"
+              ],
+              "source_path": "event-log/13-팀원-모집/4.-모집글-상세.md",
+              "source_description": "모집글 상세 화면 하단의 지원하기 버튼을 클릭해 지원서 작성 화면으로 들어가는 경우 (비로그인이면 로그인 안내 팝업이 뜸)"
+            }
+          ]
+        },
+        {
+          "step_no": 4,
+          "label": "지원 확인 버튼 클릭",
+          "contracts": [
+            {
+              "label": "team_recruit__team_apply__team_apply__confirm__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "지원하기",
+              "allowed_values": [],
+              "screen_views": [
+                "team_apply"
+              ],
+              "source_path": "event-log/13-팀원-모집/6.-지원서-작성.md",
+              "source_description": "지원 확인 팝업에서 지원하기를 클릭해 지원을 최종 완료하는 경우"
+            },
+            {
+              "label": "team_recruit__team_apply__team_apply__confirm__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "지원하기",
+              "allowed_values": [],
+              "screen_views": [
+                "team_apply"
+              ],
+              "source_path": "event-log/13-팀원-모집/6.-지원서-작성.md",
+              "source_description": "지원 확인 팝업에서 지원하기를 클릭해 지원을 최종 완료하는 경우"
+            },
+            {
+              "label": "team_recruit__team_apply__team_apply__confirm__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "team_recruit",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "지원하기",
+              "allowed_values": [],
+              "screen_views": [
+                "team_apply"
+              ],
+              "source_path": "event-log/13-팀원-모집/6.-지원서-작성.md",
+              "source_description": "지원 확인 팝업에서 지원하기를 클릭해 지원을 최종 완료하는 경우"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_15",
+      "reporting_service_key": "15",
+      "title": "회원가입 신청 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "가입 시작 클릭",
+          "contracts": [
+            {
+              "label": "account__header__sign_up__header_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입 시작",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-1-헤더_회원가입진입(클릭).md",
+              "source_description": "웹 헤더의 회원가입 버튼을 클릭해 회원가입 화면으로 진입할 때 기록한다."
+            },
+            {
+              "label": "account__login__sign_up__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입 시작",
+              "allowed_values": [],
+              "screen_views": [
+                "login"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-3-로그인-화면_회원가입진입(클릭).md",
+              "source_description": "로그인 화면의 회원가입 버튼을 클릭해 회원가입 화면으로 진입할 때 기록한다. 메인 카테고리의 회원가입 진입과 구분한다."
+            },
+            {
+              "label": "account__login__sign_up__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입 시작",
+              "allowed_values": [],
+              "screen_views": [
+                "login"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-3-로그인-화면_회원가입진입(클릭).md",
+              "source_description": "로그인 화면의 회원가입 버튼을 클릭해 회원가입 화면으로 진입할 때 기록한다. 메인 카테고리의 회원가입 진입과 구분한다."
+            },
+            {
+              "label": "account__login__sign_up__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입 시작",
+              "allowed_values": [],
+              "screen_views": [
+                "login"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-3-로그인-화면_회원가입진입(클릭).md",
+              "source_description": "로그인 화면의 회원가입 버튼을 클릭해 회원가입 화면으로 진입할 때 기록한다. 메인 카테고리의 회원가입 진입과 구분한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "약관 동의 클릭",
+          "contracts": [
+            {
+              "label": "account__sign_up_policy__sign_up__terms_agree__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "약관동의",
+              "allowed_values": [],
+              "screen_views": [
+                "sign_up_policy"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-4-약관동의(클릭).md",
+              "source_description": "회원가입 약관동의 화면에서 기존 약관동의 동작을 기록한다. 승인된 클릭 시점과 value를 유지한다."
+            },
+            {
+              "label": "account__sign_up_policy__sign_up__terms_agree__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "약관동의",
+              "allowed_values": [],
+              "screen_views": [
+                "sign_up_policy"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-4-약관동의(클릭).md",
+              "source_description": "회원가입 약관동의 화면에서 기존 약관동의 동작을 기록한다. 승인된 클릭 시점과 value를 유지한다."
+            },
+            {
+              "label": "account__sign_up_policy__sign_up__terms_agree__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "약관동의",
+              "allowed_values": [],
+              "screen_views": [
+                "sign_up_policy"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-4-약관동의(클릭).md",
+              "source_description": "회원가입 약관동의 화면에서 기존 약관동의 동작을 기록한다. 승인된 클릭 시점과 value를 유지한다."
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "인증 코드 확인 성공 클릭",
+          "contracts": [
+            {
+              "label": "account__identity_verification__sign_up__code_verify_success__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "인증완료",
+              "allowed_values": [],
+              "screen_views": [
+                "identity_verification"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-6-본인인증_인증완료.md",
+              "source_description": "입력한 인증번호가 일치한 순간에만 기록한다. 인증번호 확인 버튼 클릭만으로 전송하지 않고 불일치 시에는 기록하지 않는다."
+            },
+            {
+              "label": "account__identity_verification__sign_up__code_verify_success__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "인증완료",
+              "allowed_values": [],
+              "screen_views": [
+                "identity_verification"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-6-본인인증_인증완료.md",
+              "source_description": "입력한 인증번호가 일치한 순간에만 기록한다. 인증번호 확인 버튼 클릭만으로 전송하지 않고 불일치 시에는 기록하지 않는다."
+            },
+            {
+              "label": "account__identity_verification__sign_up__code_verify_success__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "인증완료",
+              "allowed_values": [],
+              "screen_views": [
+                "identity_verification"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-6-본인인증_인증완료.md",
+              "source_description": "입력한 인증번호가 일치한 순간에만 기록한다. 인증번호 확인 버튼 클릭만으로 전송하지 않고 불일치 시에는 기록하지 않는다."
+            }
+          ]
+        },
+        {
+          "step_no": 4,
+          "label": "가입 신청 버튼 클릭",
+          "contracts": [
+            {
+              "label": "account__input_user_info__sign_up__confirm__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입완료",
+              "allowed_values": [],
+              "screen_views": [
+                "input_user_info"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-9-학생_외부인_회원가입완료(클릭).md",
+              "source_description": "회원가입 정보입력의 기존 회원가입완료 동작과 전송 조건에 따라 기록한다. 기존 회원가입완료 value를 유지하며 별도 성공 이벤트나 실패 value를 추가하지 않는다."
+            },
+            {
+              "label": "account__input_user_info__sign_up__confirm__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입완료",
+              "allowed_values": [],
+              "screen_views": [
+                "input_user_info"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-9-학생_외부인_회원가입완료(클릭).md",
+              "source_description": "회원가입 정보입력의 기존 회원가입완료 동작과 전송 조건에 따라 기록한다. 기존 회원가입완료 value를 유지하며 별도 성공 이벤트나 실패 value를 추가하지 않는다."
+            },
+            {
+              "label": "account__input_user_info__sign_up__confirm__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "회원가입완료",
+              "allowed_values": [],
+              "screen_views": [
+                "input_user_info"
+              ],
+              "source_path": "event-log/15-로그인-회원가입-정보수정-V2/1-9-학생_외부인_회원가입완료(클릭).md",
+              "source_description": "회원가입 정보입력의 기존 회원가입완료 동작과 전송 조건에 따라 기록한다. 기존 회원가입완료 value를 유지하며 별도 성공 이벤트나 실패 value를 추가하지 않는다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "가입 성공 퍼널이 아닙니다. 학생·외부인 선택을 정보 입력 완료로 대체하지 않습니다. 현재 명세의 클릭 발생 조건을 따르며 서버 가입 성공 근거는 없습니다."
+    },
+    {
+      "funnel_id": "service_entry_16",
+      "reporting_service_key": "16",
+      "title": "시간표 이미지 저장 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "시간표 진입 클릭",
+          "contracts": [
+            {
+              "label": "timetable__header__timetable_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/16-시간표/2-3.-(웹)-헤더_시간표.md",
+              "source_description": "웹 상단 헤더의 서비스 메뉴에서 시간표를 클릭해 시간표 화면으로 들어가는 경우"
+            },
+            {
+              "label": "timetable__footer__timetable_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/16-시간표/2-4.-(웹)-푸터_시간표.md",
+              "source_description": "웹 하단 푸터의 서비스 링크에서 시간표를 클릭해 시간표 화면으로 들어가는 경우"
+            },
+            {
+              "label": "timetable__main_profile__timetable_entry__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "내 시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_profile"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/4-1-내-시간표-클릭.md",
+              "source_description": "프로필 화면의 내 시간표 버튼을 클릭할 때 기록한다. 카테고리·헤더·푸터 시간표 진입과 구분한다."
+            },
+            {
+              "label": "timetable__main_profile__timetable_entry__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "내 시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_profile"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/4-1-내-시간표-클릭.md",
+              "source_description": "프로필 화면의 내 시간표 버튼을 클릭할 때 기록한다. 카테고리·헤더·푸터 시간표 진입과 구분한다."
+            },
+            {
+              "label": "timetable__main_profile__timetable_entry__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "내 시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_profile"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/4-1-내-시간표-클릭.md",
+              "source_description": "프로필 화면의 내 시간표 버튼을 클릭할 때 기록한다. 카테고리·헤더·푸터 시간표 진입과 구분한다."
+            },
+            {
+              "label": "timetable__main__timetable_entry__title_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-14-PC-홈-시간표-제목-클릭.md",
+              "source_description": "PC 홈 오른쪽 시간표 위젯 상단의 ‘시간표’ 제목 링크를 직접 클릭해 시간표 페이지로 이동을 시도할 때 1회 기록한다."
+            },
+            {
+              "label": "timetable__main__timetable_entry__widget_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표 위젯",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-15-PC-홈-시간표-위젯-본문-클릭.md",
+              "source_description": "PC 홈 오른쪽 시간표 위젯의 격자·과목 본문 링크를 직접 클릭해 시간표 페이지로 이동을 시도할 때 1회 기록한다."
+            },
+            {
+              "label": "timetable__main_category__category_navigation__timetable_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 시간표 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "timetable__main_category__category_navigation__timetable_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 시간표 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            },
+            {
+              "label": "timetable__main_category__category_navigation__timetable_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "mobile_web_category",
+              "value_required": true,
+              "fixed_value": "시간표",
+              "allowed_values": [],
+              "screen_views": [
+                "main_category"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/3-6-카테고리-내부-클릭-(현재-로깅)-2026.08.30-이후-찍히는-로깅.md",
+              "source_description": "공용 카테고리 메뉴에서 시간표 항목을 클릭해 해당 화면으로 진입할 때 한 번 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "이미지 저장 클릭",
+          "contracts": [
+            {
+              "label": "timetable__timetable__timetable_export__image_save__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "이미지 저장",
+              "allowed_values": [],
+              "screen_views": [
+                "timetable"
+              ],
+              "source_path": "event-log/16-시간표/2-6.-시간표_이미지-저장-(클릭).md",
+              "source_description": "시간표 화면에서 이미지 저장(모바일은 시간표 다운로드) 버튼을 눌러 시간표를 이미지로 내려받는 경우"
+            },
+            {
+              "label": "timetable__timetable__timetable_export__image_save__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "이미지 저장",
+              "allowed_values": [],
+              "screen_views": [
+                "timetable"
+              ],
+              "source_path": "event-log/16-시간표/2-6.-시간표_이미지-저장-(클릭).md",
+              "source_description": "시간표 화면에서 이미지 저장(모바일은 시간표 다운로드) 버튼을 눌러 시간표를 이미지로 내려받는 경우"
+            },
+            {
+              "label": "timetable__timetable__timetable_export__image_save__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "timetable",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "이미지 저장",
+              "allowed_values": [],
+              "screen_views": [
+                "timetable"
+              ],
+              "source_path": "event-log/16-시간표/2-6.-시간표_이미지-저장-(클릭).md",
+              "source_description": "시간표 화면에서 이미지 저장(모바일은 시간표 다운로드) 버튼을 눌러 시간표를 이미지로 내려받는 경우"
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "검색 여부와 관계없이 같은 기본 경로를 평가합니다. 검색은 필수 단계가 아니며 별도 퍼널 인원을 더하지 않습니다. 버튼 클릭은 실제 열람·파일 저장 완료와 구분합니다."
+    },
+    {
+      "funnel_id": "service_entry_17",
+      "reporting_service_key": "17",
+      "title": "모의수강신청 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "모의수강신청 진입 클릭",
+          "contracts": [
+            {
+              "label": "course_practice__timetable__course_application__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "course_practice",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "모의수강신청",
+              "allowed_values": [],
+              "screen_views": [
+                "timetable"
+              ],
+              "source_path": "event-log/17-모의수강신청/0.-(웹)-모의수강신청-진입.md",
+              "source_description": "웹 시간표 화면 우측 상단 ‘모의 수강신청’ 버튼을 클릭한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "개설강좌 신청 클릭",
+          "contracts": [
+            {
+              "label": "course_practice__course_practice__course_application__lecture__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "course_practice",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "개설강좌 신청",
+              "allowed_values": [],
+              "screen_views": [
+                "course_practice"
+              ],
+              "source_path": "event-log/17-모의수강신청/1-3.-모의수강신청_강좌-신청-클릭.md",
+              "source_description": "모의수강신청 화면에서 개설강좌 목록의 신청 버튼을 클릭한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_18",
+      "reporting_service_key": "18",
+      "title": "강제 업데이트 스토어 이동",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "강제 업데이트 화면 노출",
+          "contracts": [
+            {
+              "label": "main__forced_update__app_update__exposure",
+              "event_name": "DA1",
+              "category": "exposure",
+              "platform": "ANDROID",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "forced_update"
+              ],
+              "source_path": "event-log/18-강제-업데이트/1.-강제-업데이트-화면-표시-1b102219.md",
+              "source_description": "강제 업데이트 화면이 사용자에게 실제 표시될 때 화면 표시 1회당 기록한다. 단순 재렌더에는 중복 전송하지 않는다."
+            },
+            {
+              "label": "main__forced_update__app_update__exposure",
+              "event_name": "DA1",
+              "category": "exposure",
+              "platform": "IOS",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "forced_update"
+              ],
+              "source_path": "event-log/18-강제-업데이트/1.-강제-업데이트-화면-표시-1b102219.md",
+              "source_description": "강제 업데이트 화면이 사용자에게 실제 표시될 때 화면 표시 1회당 기록한다. 단순 재렌더에는 중복 전송하지 않는다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "스토어 이동 클릭",
+          "contracts": [
+            {
+              "label": "main__forced_update__app_update__store_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "업데이트하기",
+              "allowed_values": [],
+              "screen_views": [
+                "forced_update"
+              ],
+              "source_path": "event-log/18-강제-업데이트/2.-업데이트하기-클릭-d7102219.md",
+              "source_description": "강제 업데이트 화면 하단 업데이트하기 버튼을 클릭해 스토어 이동을 시도할 때 1회 기록한다."
+            },
+            {
+              "label": "main__forced_update__app_update__store_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "업데이트하기",
+              "allowed_values": [],
+              "screen_views": [
+                "forced_update"
+              ],
+              "source_path": "event-log/18-강제-업데이트/2.-업데이트하기-클릭-d7102219.md",
+              "source_description": "강제 업데이트 화면 하단 업데이트하기 버튼을 클릭해 스토어 이동을 시도할 때 1회 기록한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "앱 업데이트 설치 완료율이 아닙니다. 이미 완료 버튼은 설치 성공 근거로 쓰지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_21",
+      "reporting_service_key": "21",
+      "title": "언어 설정 선택",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "언어 설정 진입 클릭",
+          "contracts": [
+            {
+              "label": "main__main__language_setting__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "언어 설정",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-1-1-언어-메뉴-열기-클릭-(웹).md",
+              "source_description": "홈 화면 헤더의 현재 언어 선택 버튼을 클릭해 닫혀 있던 언어 목록 메뉴를 열 때 1회 기록한다."
+            },
+            {
+              "label": "account__account_config__language_setting__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "언어 설정",
+              "allowed_values": [],
+              "screen_views": [
+                "account_config"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-1-언어-설정-진입-클릭-(모바일).md",
+              "source_description": "설정 화면의 언어 설정 행을 클릭해 언어 선택 화면으로 이동을 요청할 때 1회 기록한다."
+            },
+            {
+              "label": "account__account_config__language_setting__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "언어 설정",
+              "allowed_values": [],
+              "screen_views": [
+                "account_config"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-1-언어-설정-진입-클릭-(모바일).md",
+              "source_description": "설정 화면의 언어 설정 행을 클릭해 언어 선택 화면으로 이동을 요청할 때 1회 기록한다."
+            },
+            {
+              "label": "account__account_config__language_setting__entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "언어 설정",
+              "allowed_values": [],
+              "screen_views": [
+                "account_config"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-1-언어-설정-진입-클릭-(모바일).md",
+              "source_description": "설정 화면의 언어 설정 행을 클릭해 언어 선택 화면으로 이동을 요청할 때 1회 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "언어 선택",
+          "contracts": [
+            {
+              "label": "main__main__language_setting__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "WEB",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-2-1-언어-선택-(웹).md",
+              "source_description": "홈 화면 헤더에서 열린 언어 목록의 항목을 눌러 현재 선택과 다른 언어로 유효한 변경 선택이 받아들여질 때 1회 기록한다."
+            },
+            {
+              "label": "account__language_setting__language_setting__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "ANDROID",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "language_setting"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-2-언어-선택-(모바일).md",
+              "source_description": "언어 선택 목록에서 현재 선택과 다른 언어를 눌러 유효한 변경 선택이 받아들여질 때 1회 기록한다."
+            },
+            {
+              "label": "account__language_setting__language_setting__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "IOS",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "language_setting"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-2-언어-선택-(모바일).md",
+              "source_description": "언어 선택 목록에서 현재 선택과 다른 언어를 눌러 유효한 변경 선택이 받아들여질 때 1회 기록한다."
+            },
+            {
+              "label": "account__language_setting__language_setting__select",
+              "event_name": "DA1",
+              "category": "select",
+              "platform": "WEB",
+              "logical_service": "account",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "language_setting"
+              ],
+              "source_path": "event-log/21-다국어-지원/1-2-언어-선택-(모바일).md",
+              "source_description": "언어 선택 목록에서 현재 선택과 다른 언어를 눌러 유효한 변경 선택이 받아들여질 때 1회 기록한다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS",
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    },
+    {
+      "funnel_id": "service_entry_23",
+      "reporting_service_key": "23",
+      "title": "동아리 상세 좋아요 클릭",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "동아리 진입 클릭",
+          "contracts": [
+            {
+              "label": "club__header__club_entry__header_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "club",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "동아리",
+              "allowed_values": [],
+              "screen_views": [
+                "header"
+              ],
+              "source_path": "event-log/23-동아리/0-1-PC-헤더-동아리-진입.md",
+              "source_description": "PC 헤더 커뮤니티 메뉴의 동아리 항목을 직접 클릭해 목록으로 이동을 시도할 때 1회 기록한다. 메뉴를 펼치거나 마우스를 올리는 동작은 제외한다."
+            },
+            {
+              "label": "club__footer__club_entry__footer_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "club",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "동아리",
+              "allowed_values": [],
+              "screen_views": [
+                "footer"
+              ],
+              "source_path": "event-log/23-동아리/0-2-PC-푸터-동아리-진입.md",
+              "source_description": "PC 공통 푸터의 동아리 링크를 직접 클릭해 목록으로 이동을 시도할 때 1회 기록한다. 헤더 클릭과 구분한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "동아리 상세 진입 클릭",
+          "contracts": [
+            {
+              "label": "club__club_list__club_detail__card_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "club",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "club_list"
+              ],
+              "source_path": "event-log/23-동아리/1-7-동아리-목록-카드-진입.md",
+              "source_description": "일반 목록 카드 본문을 클릭해 해당 동아리 상세로 이동을 시도할 때 1회 기록한다. 카드 안 좋아요 버튼·검색 자동완성 결과는 제외하며 이벤트 버블링으로 중복 전송하지 않는다."
+            },
+            {
+              "label": "club__club_list__club_detail__search_entry__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "club",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "club_list"
+              ],
+              "source_path": "event-log/23-동아리/1-4-동아리-검색-결과-진입.md",
+              "source_description": "검색 자동완성 결과의 동아리 항목을 클릭해 해당 상세로 이동을 시도할 때 1회 기록한다. 일반 목록 카드와 구분한다. 검색어 원문이나 질의 문자열은 value로 전송하지 않는다."
+            }
+          ]
+        },
+        {
+          "step_no": 3,
+          "label": "상세 좋아요 버튼 클릭",
+          "contracts": [
+            {
+              "label": "club__club_detail__like__click",
+              "event_name": "DA1",
+              "category": "click",
+              "platform": "WEB",
+              "logical_service": "club",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "좋아요 버튼",
+              "allowed_values": [],
+              "screen_views": [
+                "club_detail"
+              ],
+              "source_path": "event-log/23-동아리/2-2-동아리-상세-좋아요-버튼.md",
+              "source_description": "상세 요약 영역의 좋아요 버튼을 직접 누른 시도를 1회 기록한다. 비로그인 로그인 안내와 서버의 실제 좋아요 저장·해제 성공을 구분한다. 목록 하트 계약은 전송하지 않는다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "WEB"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "WEB 전용입니다. 목록 좋아요와 상세 좋아요를 섞지 않으며 서버 저장·해제 성공률이 아닙니다."
+    },
+    {
+      "funnel_id": "service_entry_notifications",
+      "reporting_service_key": "notifications",
+      "title": "알림 내용 진입",
+      "version": "github_current_service_entry_v1",
+      "anchor": "first_step_click",
+      "steps": [
+        {
+          "step_no": 1,
+          "label": "알림 목록 진입 클릭",
+          "contracts": [
+            {
+              "label": "main__main__notification_list__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "알림 아이콘",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-1-알림-클릭.md",
+              "source_description": "메인 화면의 알림 아이콘을 눌러 공용 알림 목록으로 들어갈 때 클릭 1회를 기록한다."
+            },
+            {
+              "label": "main__main__notification_list__entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": "알림 아이콘",
+              "allowed_values": [],
+              "screen_views": [
+                "main"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-1-알림-클릭.md",
+              "source_description": "메인 화면의 알림 아이콘을 눌러 공용 알림 목록으로 들어갈 때 클릭 1회를 기록한다."
+            }
+          ]
+        },
+        {
+          "step_no": 2,
+          "label": "알림 항목 진입 클릭",
+          "contracts": [
+            {
+              "label": "main__notification_list__notification_list__item_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "ANDROID",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "notification_list"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-2-알림-클릭-내부.md",
+              "source_description": "공용 알림 목록에서 개별 알림을 눌러 연결 화면으로 이동할 때 기록한다. value는 선택한 알림의 기존 분류값이며 알림 본문·제목을 수집하지 않는다."
+            },
+            {
+              "label": "main__notification_list__notification_list__item_entry__click",
+              "event_name": "DA2",
+              "category": "click",
+              "platform": "IOS",
+              "logical_service": "main",
+              "route_policy": "any",
+              "value_required": true,
+              "fixed_value": null,
+              "allowed_values": [],
+              "screen_views": [
+                "notification_list"
+              ],
+              "source_path": "event-log/10-홈화면-리디자인/1-2-알림-클릭-내부.md",
+              "source_description": "공용 알림 목록에서 개별 알림을 눌러 연결 화면으로 이동할 때 기록한다. value는 선택한 알림의 기존 분류값이며 알림 본문·제목을 수집하지 않는다."
+            }
+          ]
+        }
+      ],
+      "supported_platforms": [
+        "ANDROID",
+        "IOS"
+      ],
+      "definition_status": "configured_pending_runtime_validation",
+      "publication_verified": false,
+      "note": "버튼 클릭·이동 시도 기준이며 처리 성공을 의미하지 않습니다."
+    }
+  ],
+  "not_defined": [
+    {
+      "reporting_service_key": "home",
+      "service_label": "홈",
+      "reason": "독립된 후속 목표 행동의 현행 계약을 확인하지 못함; 임의 단계를 만들지 않음"
+    },
+    {
+      "reporting_service_key": "category_menu",
+      "service_label": "카테고리 메뉴",
+      "reason": "독립된 후속 목표 행동의 현행 계약을 확인하지 못함; 임의 단계를 만들지 않음"
+    },
+    {
+      "reporting_service_key": "chat",
+      "service_label": "채팅",
+      "reason": "독립된 후속 목표 행동의 현행 계약을 확인하지 못함; 임의 단계를 만들지 않음"
+    },
+    {
+      "reporting_service_key": "facility",
+      "service_label": "교내 시설물 정보",
+      "reason": "독립된 후속 목표 행동의 현행 계약을 확인하지 못함; 임의 단계를 만들지 않음"
+    }
+  ],
+  "one_funnel_per_service": true
+}

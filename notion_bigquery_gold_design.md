@@ -6218,7 +6218,6 @@ Production 준비 시에는 현재 Stage전용 V2옵션을 그대로 운영에�
 수행해야 한다. 운영용 모델선택·공통쓰기pool과 기존silver_events 사용처 전환을
 별도로 검토한 뒤 운영스케줄을 변경한다. 이 작업에서 운영쓰기/병합은 하지 않았다.
 
-
 ### 6.27 Production Silver 병행 배포 정책 (2026-11-06)
 
 사용자가 Stage 검증 후 운영 배포 준비·최초 적재·검증·스케줄 활성화를 요청했다.
@@ -6285,7 +6284,7 @@ silver__users_before_cdc_recovery_20261107 Snapshot으로 보존했다(각 7일 
 근거 Job: koin_cdc_recovery_backups_20261107_v1,
 koin_cdc_recovery_force_fresh_read_20261107_v1,
 koin_cdc_recovery_final_quality_20261107_v1.
-상세 로컬 기록: /mnt/c/Users/sm222/koin_cdc_recovery_20261107.json.
+상세 로컬 기록: 로컬 확인 기록 koin_cdc_recovery_20261107.json.
 ### 6.29 새 원천 스냅샷으로 사용자 ID·삭제 상태·날짜 전수 대조 (2026-11-07)
 
 직접 MySQL SQL 접속 정보 없이도 검증할 수 있도록, 사용자 승인하에 기존 Datastream
@@ -6315,16 +6314,307 @@ updated_at/user_type 다섯 컬럼만 새로 읽었다. 비밀번호·연락처 
 
 근거: koin_users_fresh_source_comparison_20261107_v1/v2,
 job_1Va7RiIWCAHLnuKuwpZ_6TT-RmUd, job_NHIuuQfFuJY0TUcEQrbIW1ADxn_5.
-상세 로컬 기록: /mnt/c/Users/sm222/koin_user_source_verification_20261107.json.
+상세 로컬 기록: 로컬 확인 기록 koin_user_source_verification_20261107.json.
 가입 퍼널·리텐션·실제 메인 방문·GA4 일자 완전성 등 Gold 공개 게이트는 별도이며,
 이번 비교 결과만으로 Gold/Superset 전체를 검증 완료로 처리하지 않는다.
 
+### 6.30 복구 후 Gold 가입·리텐션 입력 추가 진단 (2026-11-07)
 
-### 운영 Silver 전환 및 Production Gold 잠정 적재 — 2026-11-28
+운영 데이터·설정 변경 없이 SELECT로 확인했다. 실제 Gold 실행·공개 및 Superset 지표 인증이 아니다.
 
-최신 명세 c11f07d 기준으로 운영 원천11/25~27을 QA에서 재계산했다. User 신규가명ID7개와 기존985개의 새 관측정보, Event30,122건을 검증 후 하나의 트랜잭션으로 반영했다. 최종 silver__users58,269행·silver_events_v2 22,412,236행. 커밋 후 전체 내용 차이0, 기존 최초관측일/알려진대표ID/원문·보류행·범위밖867개 날짜파티션 보존. 0행NULL메타데이터stub 생성은 별도로 기록했다. 매핑 활성범위는11/25~27만이며 이후 날짜로 자동확대하지 않는다. 레거시 병행 선택정책을 유지하고 운영DAG원래상태로 복원했다. 실제배포는 기존릴리스의9파일백포트이며 이 PR 전체를 새배포한 것과 구분한다.
+- 원천 6,261계정, Silver 58,144 pseudo 행. 매핑된 3,356 pseudo는 2,253개 고유 계정이다.
+  매핑 및 가입일·삭제 상태·유형 불일치 0건, 미래 가입 시각 0건이다.
+- UTC 날짜와 KST 가입 날짜가 다른 Silver 행은 1,660개다. Gold의
+  `DATE(signup_completed_at,'Asia/Seoul')` 변환을 유지한다. 임의 시간 보정은 하지 않는다.
+- 9월 27일 이후 원천 신규 계정은 34개, 현재 Silver에 매핑된 계정은 23개이며
+  미매핑 계정은 11개다. 11월 7일 가입 1계정도 미매핑이다. 이는 현재 대표 ID와의
+  연결 여부이며, 이번 확인만으로 추적 누락 원인을 확정하지 않는다.
+  원천 최신 가입일은 KST 11월 7일, 매핑된 Silver 최신 가입일은 11월 6일이다.
+  전체 원천 가입 계정 수와 Gold의 pseudo 기준 신규 가입 수를 동일 지표로 취급하지 않는다.
+- 미래 updated_at 2계정은 현재 Silver 매핑 행 0개다. updated_at은 Gold 가입일 계산에
+  사용하지 않는다. MySQL 세션/서버 시계 및 공통 변환 문제의 직접 검증은 여전히 남아 있다.
+- GA4 events_20261106은 아직 없다. Silver도 11월 4일 38,293행/5일 35,572행만 관측됐고
+  6일·7일은 없다. 진행 중인 7일의 부재를 장애로 단정하지 않는다.
+- 최근 가입 pseudo 23개 중 11월 6일 이벤트가 필요한 D7·D14 대상이 각각 1개다.
+  해당 미관측 날짜를 미복귀 0으로 확정하지 않는다. 날짜에 이벤트가 존재하는 것만으로
+  그 날짜의 수집 완전성까지 인증하지 않으며, 기존 Entry 분류의 관측치는 새 로깅 KPI가 아니다.
+- Stage 사용자/집계 Gold는 각각 0행이다. 새 로깅 배포·완전성·가입 의미·매핑·세션 및
+  실제 메인 방문 계약이 검증될 때까지 공개 게이트를 유지한다.
 
-사용자 요청으로 Production gold의두테이블도 새로생성: mart_kpi_user_daily6,397행/44열, mart_service_metrics_daily92,619행/20열. 기존GitHubGold계산식의입력을운영Silver로지정했다. 후보검사12개0·커밋후내용차이0. 미검증가입리텐션·집계분자NULL, 완료여부false, provisional상태다. 공식공개·Gold자동갱신·대시보드연결은 별도이며 가입원천11/15이후최신성·미확정퍼널·수집완전성은 남아 있다. 실행원문과집계근거는 docs/production_silver_transfer.md 참조.
+근거 job: job_YiIclrDLS1KllXJIkG6tUeNQ4iAi, job_nMEuEgJkFitKeXyxeK6q7bEfbI6A,
+job_7_qx3a0alJ_ssgoPhDXLtcdaQ-L6, job_aSVHa00ti6-zU2Modc_8nqasu_Qd,
+job_cAW_AJhJOxbWCg_N4L4INcCMl1Jg, job_n-zPQOuLuh5u0MmKzkT9rg9gKiuY。
+로컬 상세 보고서: koin_gold_input_followup_20261107.json.
+
+
+### 6.31 새 로깅 전체 목록 및 Silver↔Gold 대응 점검 (2026-11-08)
+
+개발자의 네이밍 개편 반영이 진행 중이라는 사용자 확인에 따라, 새 명세와 현재 코드를 먼저 대조했다. 사용자가 요청한 “레거시 제외, 새 로깅 전체”를 기준으로 주요 6개 퍼널 밖의 로그도 목록에 포함했다. 이번 작업은 읽기 점검이며 Silver·Gold 계산 코드, 실테이블, Airflow, Superset, PR, Notion 원문은 변경하지 않았다.
+
+#### 수집과 목록 대조
+
+- 현행 서비스 DB 15개의 조회 목록 425행을 기록했다. SQL 조회 한도에 도달한 일부 DB는 도구가 허용한 저장 뷰로 조회했다. 페이지네이션은 끝까지 확인했다.
+- 제목·상태에서 제외한 45행 외에 380페이지 원문을 모두 읽었다. 본문의 레거시 23페이지, 참조 사본 4페이지, 새 이벤트 없음 2페이지, 새 로깅 구역 없음 48페이지를 추가로 제외했다.
+- 최종 목록은 **303페이지, 원문 조건별 389행, 고유 라벨 378개**다. 플랫폼·event_name·category를 펼치면 930행, 고유 키는 904개다. 같은 라벨의 A/B 조건과 여러 문서가 공유하는 계약을 추가 사용자 행동으로 계산하지 않는다.
+- 팀원 모집의 현행 새 라벨 97개도 포함했다. 이전의 “팀원 모집 변경 제외”를 읽기 목록에서 숨길 이유로 쓰지 않았다. 중단된 새/미래 주변상점과 레거시 동아리·졸업계산기는 범위 밖이다.
+- 조회 목록 425행은 DB의 모든 과거 물리 행 수라는 뜻이 아니다. 저장 뷰 밖의 과거 사본·템플릿 검색과 원문 표본 확인도 근거 파일에 남겼다. 아직 명세에 없는 이벤트나 다른 워크스페이스까지 존재·부재를 보장하지 않는다.
+- 원문의 초안 표시와 동결 예외를 보존했다. 문서가 있다는 사실을 SDK 배포·실제 단일 전송 완료로 해석하지 않는다.
+
+#### 현재 코드와의 차이
+
+| 비교 대상 | 명시적 새 라벨 | 플랫폼 키 | 해석 |
+|---|---:|---:|---|
+| Stage 작업본 | 37 | 86 | dbt_project의 새 매핑 기본 옵션은 false. 런타임 활성화 완료를 의미하지 않음 |
+| 매핑 브랜치 HEAD 70798f6 | 270 | 586 | 기존 퍼널 37 + 서비스 전용 233. Stage 배포 완료와 구분 |
+| 현행 원문 | 378 | 904 | 원문 조건을 펼친 930행의 중복 키 제거 결과 |
+
+6.23의 86개 계약 기록은 당시 범위다. 현재 매핑 브랜치의 전체 카탈로그 크기로 사용하면 안 된다. 원문별 930행의 브랜치 대응은 명시적 등록 599행, 동결 통과 33행, 카탈로그 미등록 298행이다. 고유 키로는 각각 585/21/298개다. 미등록만으로 실제 로그 유실을 단정하지 않는다.
+
+1. **팀원 모집 97라벨/284플랫폼 행:** 카탈로그에 없고 새 분류 적용 service 목록에도 없어 기존 분류를 통과한다. 보완은 Silver 범위다. Gold에 전용 플래그·퍼널을 자동 추가하지 않는다.
+2. **그 밖의 미등록 5라벨/12플랫폼 행:** `shop__cafeteria__shop_banner__click`, `shop__cafeteria__shop_banner__swipe`, `cafeteria__cafeteria__ab_test__exposure`, `cafeteria__notification_config__sold_out__toggle`, `cafeteria__notification_config__sold_out_meal__toggle`. 원문·동결 정책·발생 조건을 보존하면서 분류 범위를 정해야 한다.
+3. **WEB 2행의 플랫폼 제한:** `main__main__shop_entry__main_entry__click`, `main__main__notice_entry__navigation_entry__click`은 라벨 자체가 등록돼 있다. 원문의 기존 모바일/앱 하단 설명과 DB의 WEB 속성이 다르므로 단순 누락으로 보고 자동 허용하지 않는다.
+4. **Gold 네이밍 검사 충돌:** 현재도 유지하는 dining 품절 로그의 start/click, photo/click, exit/click, submit/fail 4조합을 `gold_quality.sql`이 invalid로 판정한다. 로그를 삭제·개명하거나 레거시 예외를 억지로 채워 해결하지 않는다. 향후 Gold 수정 시 현재 동결 계약을 정확히 구분해 처리해야 한다.
+5. **입력 파라미터:** 조사한 Silver SQL은 새 custom `screen_view` 전용 출력과 `filter_scope`, `filter_post_type`, `filter_item_type`, `filter_status` 4열을 제공하지 않는다. 현재 screen_class는 screen_name/firebase_screen_class 기반이다. 라벨에서 기대 화면명을 얻는 것만으로 SDK 전송을 검증할 수 없다.
+
+#### Gold 입력 의미와 검증
+
+실제 메인 방문은 main 접두의 클릭으로 합성하지 않는다. 가입 4단계 정보 입력과 5단계 서버 가입 성공의 의미도 여전히 확인이 필요하다. 플랫폼별 퍼널 지원표, iOS more 세션 제외, WEB 시간표 /category 경로 제한은 유지한다. Gold는 승인된 Silver 서비스·Entry/Core·단계·세션을 소비하며, 새 라벨 첫 구간으로 미분류를 보정하지 않는다. 44/20 물리 계약과 현재 지표 범위는 유지한다.
+
+새로 발견한 Gold 충돌만 실제 매크로를 수정 없이 렌더링해 합성 SELECT로 확인했다. `approved_legacy_labels=[]`이며 검사 범위만 합성 날짜로 지정했다. job `job_1G_N73CcXvKQRJHB6PzttSs-kUg9`은 10조합 중 invalid 4/general 6을 반환했다. 처리량은 0bytes이고 영구 테이블을 읽거나 쓰지 않았다. 이 결과를 “전체 검증 통과”라고 보고하지 않는다. 기존 전체 합성 검사는 반복하지 않았다.
+
+CSV/원문/플랫폼 목록의 건수와 포함·제외를 대조했다. owner/category/화면명/플랫폼 누락은 0건이고 일반 라벨에서 설명되지 않는 화면명·category 접미 불일치는 0건이다. 분실물의 복수 라벨 2페이지와 품절 A/B 7조건 보존을 확인했다. 조사한 작업본의 계산 코드 해시는 전후 동일하다. SDK 실제 수집·분류와 Gold 공개는 여전히 미검증이다.
+
+#### 산출물과 다음 순서
+
+기존 Codex 작업의 `outputs/gold_new_logging_audit_2026-11-08/`에 저장했다.
+
+- `새_로깅_전체_목록.html`: 검색·서비스 필터가 있는 전체 목록
+- 동명 CSV/MD: 378개 라벨의 389개 원문 조건과 필드·발생 조건·출처
+- `플랫폼별_코드_대응.csv`, `문서_전수_대조.csv`, `대응_점검_결과.md`
+- 원문 snapshot, 코드 hash, 수집 방식, 목록 대조, 합성 SQL·결과 JSON
+
+다음은 최종 명세의 의미·플랫폼 범위 확정 → Silver 담당 범위의 미등록/필요 파라미터 보완 → Gold 동결 검사 4조합과 입력 계약 보완 → 개발 배포 후 수집·분류·세션·User·완전 구간 검증 → Stage Gold 후보·공동 반영/실패 복구·비용 검증 → Superset 순서다. 근거 없이 배포·검증 플래그를 true로 바꾸지 않는다.
+
+
+### 6.32 새 로깅 Silver 102라벨·Gold 동결 검사 보완 (2026-11-08)
+
+6.31 점검 후 사용자가 Silver 매핑과 Gold 검사 보완을 요청해 로컬 `feat/silver-logging-v1-mapping` 작업본에 구현했다. 앞선 Gold-only 범위는 이102라벨의 Silver 분류 보완에 한해 명시적으로 확대됐다. 운영·Stage 실데이터 재적재, 런타임 활성화, Airflow 배포, Gold 공개, PR 수정·병합은 하지 않았다.
+
+- Silver 서비스 카탈로그에 102라벨/296플랫폼 계약을 추가했다. 팀원 모집97/284 + 기타5/12다. team_recruit를 새 분류 적용 대상으로 포함했다. 명시적 매핑은372라벨/882키가 됐다.
+- 원문에 명확한 팀원 모집 헤더·푸터·카테고리와 식단→상점 배너 클릭만 Entry를 부여했다. 새 Core는 false, 새 퍼널 단계/순서는 NULL이다. 기존500서비스/86퍼널 계약과 동결6라벨 통과는 유지한다. Gold44/20구조·전용 서비스 지표 범위는 확장하지 않았다.
+- Gold는 현행 품절 동결 라벨의 정확한 DA1/category/플랫폼 계약을 예약 처리한다. start/click·photo/click·exit/click·submit/fail 충돌4조합을 해소하고 잘못된 담당자/category의 일반 문법 우회 통과를 막았다. approved_legacy_labels=[]로 검증했다. 동결 로그 자체를 개명하거나 payload·시점을 바꾸지 않았다.
+- Python25개 통과. 격리된 Stage 임시 경로에서 실제 dbt parser/compiler로 활성 Silver 모델·서비스 카탈로그 검사·새 Gold 회귀검사3개 컴파일 통과. 프로세스 내 합성 scope만 사용했으며 실제 서비스 설정은 교체하지 않았다.
+- Silver 새296계약+반복1행에서 분류·원문·행 수·키·scope 밖 보존 및 오허용 방지 실패0행: job_hnc9KJDIX3wpKZsCv11RJSEfvPvO.
+- Gold 정상/오류/scope/일반56사례 실패0행: job_UwXBiN1SQmdlV3eqzeiPFo5aRN_8. 실제 strict Silver의 미등록 team 라벨은 기대한 publication blocked 오류로 거부됐다. 초기 로컬 목록 구문·합성SQL 오류는 수정 후 재검증했으며 성공으로 덮지 않았다.
+- 명세904키는 명시881 + 동결21 + WEB보류2다. 코드882키의 기존 유지1키 때문에882+21을904와 바로 비교하지 않는다. 고유라벨378개는 명시372+동결6으로 모두 목록에 있다. 실수집 검수 완료와 구분한다.
+
+메인 실제 방문·가입4/5·세션/User·coverage·플랫폼 경로 근거는 여전히 필요하다. WEB 상점 전체보기/게시판 네비2건을 자동 확대하지 않았고, iOS more 및 /category 제한을 유지했다. screen_view와filter4열 출력은 별도 계약이 필요하며 이번 스키마에 추가하지 않았다. 모든 실행·검증 플래그 기본false, Stage-only 제한 유지.
+
+코드: silver_logging_v1.sql, silver_logging_v1_catalog.sql, gold_quality.sql. 회귀 검사: assert_gold_44_20_frozen_naming_fixture.sql. source 기반 새계약 근거: docs/silver_logging_v1_delta_20261108.json. 재현 도구: scripts/validate_logging_preparation.py (SQL생성만). 보고서: docs/logging_preparation_20261108.md. 실행 근거는 기존 Codex outputs/logging_preparation_2026-11-08/에 저장했다. 실제 SDK 배포 후 수집·분류 확인 전에는 플래그 활성화나 Gold 공개를 진행하지 않는다.
+
+
+### 6.33 PR 정리 및 Stage 적용 절차 준비 (2026-11-08)
+
+사용자가 PR 리뷰·정리와 Stage 적용 준비를 요청해, 앞서 검증된 준비 코드와 절차 문서12개를 `094f05b744c967ad1a1dceb6a5ca4570c7e596ec`로 커밋하고 기존 `feat/silver-logging-v1-mapping` 브랜치에 정상 push했다. #32 제목·본문을 최종372라벨 매핑/Gold 동결 검사/검증 근거/미결 조건 기준으로 갱신했고, #31 본문에는 #32의 Gold 보완 의존성을 추가했다. 두 PR 모두 open Draft, 미병합 상태이며 저장된 본문·head/base를 직접 재조회해 확인했다. 작업 폴더는 clean이다. GitHub 연결 도구의 수정403 뒤 인증된 로컬 GitHub CLI로 완료했으며 자동 승인 거부는 아니었다.
+
+- [PR #32](https://github.com/BCSDLab/KOIN_DATA/pull/32): base는 `feat/gold-new-logging-44-20`, head는094f05b. [PR #31](https://github.com/BCSDLab/KOIN_DATA/pull/31): base main, head c0d7537. #31 처리 후 #32 base와 diff를 다시 확인한다.
+- 절차 문서: `docs/stage_new_logging_rollout.md`. 배포 전 쓰기 작업 배출·원천 계약·미완료 Job 확인·직전 정상본 확보, SDK 실제 수집 검수, 후보 계산·Stage 반영·재실행·Gold 공동 공개/복구·BI 검증 순서를 구분했다.
+- 점검 양식: `docs/stage_new_logging_readiness.example.json`. 실행 설정이 아닌 검토 기록이며 미확정 값은 null/빈 목록, 모든 확인값과 실행값은 false다. 실제 backup/Variable/설정을 만들거나 바꾸지 않았다.
+- 새로 확인한 활성화 제약: 별도 Stage `dbt_ga4_late_runtime.py`가 새 매핑 false/빈 scopes를 강제한다. 일별만 활성화하면 시간별 재처리가 새 분류를 되돌릴 수 있으므로 daily/monthly/hourly의 승인 계약 통일이 선행돼야 한다. 현재 signature에는 파일 hash는 있으나 naming scopes 같은 실행 계약값은 없으므로 계약 변경도 재처리에 반영하도록 보완·검증해야 한다. pending Job이 있으면 기존 SQL/hash/실제 커밋을 먼저 확인하며 기록 초기화로 우회하지 않는다. 이 DAG 코드 보완은 이번에 수행하지 않았다.
+- 기존11/13만료 복구 스냅샷4개와 삭제된 silver_archive는 새 배포 직전 정상본을 대신하지 않는다. 코드 rollback만으로 이미 쓴 데이터가 복구되지 않는다는 점, Silver/Gold의 일관된 복구와 처리 기록 대조를 절차에 명시했다.
+- 기존 Python25·dbt compile3·Silver297/Gold56 합성 근거는 재사용했다. 이번에는 계산 코드를 바꾸거나 같은 검사를 반복하지 않았고, diff·포함12파일·개인 절대경로 제외·비활성 양식·원격PR 저장을 확인했다.
+
+Stage 파일 배포·재시작·스케줄 pause/unpause·매핑 활성화·새 snapshot·실테이블 재적재·Gold 공개·Superset 변경·운영 변경·리뷰어 메시지/리뷰 요청은 수행하지 않았다. 현재 상태는 PR 검토 및 적용 절차 준비 완료이며 즉시 활성화 가능 상태가 아니다. 다음은 Stage 쓰기 경로의 계약/버전 통합 보완, 미결 의미·플랫폼 범위 확인, SDK 배포 이후 실제 수집/분류 검증이다. 근거는 기존 outputs/logging_preparation_2026-11-08/pr_preparation_completion.json 및 저장 PR 본문이다.
+
+
+### 6.34 Stage 매핑 실행 계약·처리 버전 통합 보완 (2026-11-08)
+
+사용자 요청으로 실행 중인 Stage 마운트와 분리된 feat/stage-logging-contract 작업 폴더에서 PR #32 기준094f05b 위에 기존 Stage V2 선택/원천 센서/시간별 지연 대응 코드를 통합했다. 커밋35f8fe5b6ca5a2b6dd21d4bb3f60c933ae0ec882를 기존 PR #32 head 브랜치로 정상 push하고 설명을 갱신했다. 원격 head/본문 일치, Draft·미병합·base Gold브랜치 유지 확인. live Stage 폴더의 기존 변경은 그대로이며 배포하지 않았다.
+
+- 공통 KOIN_DATA_STAGE_MAPPING_CONTRACT JSON을 Cosmos parse(dbt ls)와 daily/monthly 실행 vars, hourly compile에서 함께 사용한다. 기본 false/빈 범위, Stage V2 전용, 합성 Silver/Gold 검사 false 고정. revision/evidence/vars와 범위·예외의 필드·boolean·날짜·근거를 검증한다.
+- 시간별 signature에 전체 정규화 계약과 계약/선택 코드를 포함한다. scope·revision·플래그·예외 변경은 기존 처리 날짜를 재처리 대상으로 만든다. JSON 형식·범위 배열 순서/중복만의 변경은 재처리하지 않는다. 시작일 이후 전체 대상과 비용을 plan_only에서 검토해야 한다.
+- daily/monthly 날짜 검증에 파싱 계약 fingerprint를 보관·대조한다. 새 pending에도 mapping_fingerprint를 기록하고 코드 signature와 함께 확인한다. 불일치하면 Job/metadata 조회와 Variable 저장 전에 차단한다. plan_only는 pending_compatible 상태를 반환하며 복구·저장을 하지 않는다.
+- 동일 계약의 복구는 같은 Job ID/SQL hash를 사용하며 timeout은 pending 보존, 원천 변경은 현재 완료로 표시하지 않는다. fingerprint 없는 과거 pending도 임의 보완·삭제하지 않고 이전 코드에서 먼저 정상 복구해야 한다.
+- 회귀47개(지연19/신규8/Stage선택13/월간7) 통과. 실제 Airflow/Cosmos 활성·비활성 모드 파싱·vars/pool/선택 검사 통과, 일별·월별 각 dbt task4개. 동일 vars로 실제 dbt Silver V2/User 컴파일4건 통과. User 기존 관계 메타데이터는 합성이며 BigQuery 연결·쿼리0. 오프라인 검증 스크립트의 초기 adapter/호출 오류 수정 후 최종 통과했고 기존 accepted_values 경고는 남았다. 새로 가져온 파일 EOF 공백 정리 후 최종 diff --check 통과.
+- docs/stage_mapping_execution_contract.md 및 stage_new_logging_rollout.md에 계약·재처리 범위·이전 pending 배출 절차를 반영했다. readiness 양식은 실제 배포를 인증하지 않으므로 false/null 유지.
+
+Stage 환경/Variable/스케줄·실테이블·Gold·운영 변경 및 PR 병합은 없다. SDK 실수집 검수 완료가 아니며 즉시 활성화하지 않는다. 다음은 PR 리뷰, 쓰기 배출/pending 및 직전 정상본을 포함한 Stage 배포 검토와 실제 SDK 수집/분류 검수다. 근거 outputs/stage_contract_review_2026-11-08/verification_summary.json, compile_summary.json. 최신 코드 작업 폴더는 KOIN_DATA-stage-contract이며 기존 KOIN_DATA-silver-logging 로컬 브랜치는094f05b로 그대로다.
+
+
+
+### 6.35 Stage 기본 비활성 배포·실제 스케줄러 대조 완료 (2026-11-08)
+
+사용자 ㄱㄱ→이어서 작업 승인으로 Stage 배포까지 진행했다. 최신 PR #32 head1d6144aaab3bd90ee155cb372071a86d034c2761(Draft·미병합, 본문 원격 대조 일치). 실제 배포 코드a177bb2cdcde44e060d357581025d4dedbd49a1f. 격리 KOIN_DATA-stage-contract 작업본 clean이며 live KOIN_DATA-stage-airflow에 검토된 DAG/Silver 매크로10개만 반영했다. live Git HEAD는b6e50bd+기존dirty이며 파일hash/이전코드는deployment_manifest/previous_code에보관. Gold 코드/테이블·운영은 변경하지 않음.
+
+최종리뷰에서 check_select가 새매핑CTE를무조건차단하던문제1개수정:검증된공통계약booleantrue일때만허용,source/쓰기guard유지. 회귀1개추가→48(지연20+계약8+선택13+월간7),변경된지연/계약28재실행PASS. 이전코드준비검증을SDK검수로보지않음.
+
+배포전Stage4DAG pause·activeTask/Run/BQ/pending0확인. 동일snapshot_time2026-11-08T06:28:55.118260UTC에 silver_events_v2_precontract_20261108_062855(21,798,221행), silver__users_precontract_20261108_062855(58,150행) SNAPSHOT2개를기존silver에생성.11/15 15:28:56/15:29:09KST자동만료. 기존11/13스냅샷4개변경없고archive재생성없음. 새복구본은입력아님.
+
+배포후로컬Scheduler/DagProcessor재시작. 매핑env미지정→전부기본false/빈scope. 실제plan_only성공(11/3~7대상),실제User/Eventcompile·dryrun스키마일치(11/3합계139,046,759bytes). 실제수동검증DAG verify_existing4일+1일성공:Event41,730/38,434/35,938/31,258/13,483 합160,843행재계산완전일치·User키/필드/관계/D0검사통과,전부source_stable/verify_onlytrue. 원본재작성없이통과날짜처리버전만갱신. User계산후보는이모드에서실행하지않으므로User재계산·쓰기경로검증으로보고금지. User모델이번배포변경없음,compile/schema및기존User검사수행.
+
+보호6테이블(StageSilver2/운영Silver2/StageGold2)의rows/modified/etag/schema전후정확히동일. 검증Job5개성공,MERGE/트랜잭션쓰기없음직접확인. 계획5일unchanged·잔여/pending0,실제DAG공통vars/fingerprint/pool/import0검사후4DAG기존unpaused복원. 최신Scheduler/DagProcessor/Triggererheartbeat정상,다음hourly16:30KST(당시). 다음예약실행성공까지관측한것은아님. 오래된job테이블running행은수정하지않음.
+
+새SDK/raw_logging/silver_mapping/main/signup/session/coverage검수는여전히false,Gold공개없음. 실측수집검증으로포장금지. 다음개발자배포후904계약실수집/분류·미결입력의미확인→새매핑활성화판단→Gold별도검증. 이번데이터보존성공이새매핑정확성인증은아님. 코드/운영외추가불필요재실행없음.
+
+근거 outputs/stage_deploy_2026-11-08/{completion,readiness_actual,before,paused,backup,deployment_manifest,plan,cost,verify_first,verify_last,after,job_stats,resumed,final_status}.json와로그. PR문서docs/stage_mapping_deployment_20261108.md,canonical6.35. 초기6.34미배포기록은그당시상태로읽을것.
+
+
+
+### 6.36 Android 새 로깅 실수집 1차 점검 (2026-11-08)
+
+사용자 Android 확인 요청으로 Raw조회만. 11/1~7daily+11/8intraday에서5.2.4 새명세일치57라벨183건확인(02:17:01~06:07:59KST). Android명세301라벨302계약=새295+동결6라벨7계약; 새238라벨미관측은구현누락확정아님. 전체DA1/DA2는188건59라벨=새183+동결1+플랫폼밖4. 새57/183의screen_view일치,188건기본label/category/screen/GA세션NULL0,정확동일전송키중복0. UI조건/정확1회보장아님. 앱in.koreatech.koin,PlayStoreinstall_source이며새DA debug표시0이지만전체출시/테스터배제단정금지.
+
+실제문제: 메뉴스크롤12중4에상점이름value키없음,키워드추가submit2중1에키워드value키없음. 뒤로가기shop__shop_detail__navigation__back__click Android4건은저장명세/코드WEB전용과충돌. 임의매핑확대없음.5.2.4에서도구형8라벨36건관측;상점카테고리새22중20이동일기기세션구형shop_categories와2.001~13.001ms근접하지만value일치0이므로동일행동중복확정/자동삭제금지. SDK재현필요. 동결기존품절은새검수수치제외. 최신Notion전수재조회는안했고당일저장명세기준임.
+
+outputs/android_logging_check_2026-11-08/{evidence.json,android_contract_coverage.csv,확인_결과.md}. 개인정보원문/ID노출없이집계. BQjob_VV1GxKupqEYQNtni4_broxEXt_Ku(관측),job_doW4o7WJ6fKJGkpOKHNXF23ZCNJh(누락/근접),job_BJvviQEmst2rJvY0yl-fMYmt_EEU(키). 쿼리alias오류수정후성공근거사용. Silver/Gold/Airflow/PR/SDK변경없음. 다음Android개발자와value2/지원플랫폼1/전환범위확인→재현실수집검수→미관측목록검수. 새매핑활성화·전체raw/silver/coverage통과표시금지. intraday를Stage확정입력으로쓰지않음. canonical6.36.
+
+
+
+### 6.37 Android 발생 조건 전수 대조 및 프론트 질의 검토 (2026-11-08)
+
+원래Android전체검수요청중사용자가발생위치/시점오류로구체화,이후프론트8개질의도검토요청. Android태그v5.2.4=41071baf8465e0083f156da61a80b30296c63715를별도outputs/source에받아Git객체로Kotlin2358파일대조. Windows긴경로checkout오류후원본Git객체를기준으로읽었으며실제설치APK동일성/앱빌드검증은아님. 새295계약=직접호출170+수동별칭/분기추적19+버스닫기상수만1+라벨선언없음105(팀원95/상점9/식단AB1).미관측238=호출있는132+상수만1+선언없음105.동결7계약별도.가입완료는학생/외부인APIonSuccess사이드이펙트전송을코드확인했으나실수집0미검증유지.
+
+발생조건확인: 상점메뉴스크롤은snapshotFlow.firstVisibleItemIndex초기값/자동카테고리이동도기록가능(A1);공지키워드submit은로그후blank/길이/중복검증하여거절입력도전송가능(A2);공지목록스크롤prev<70&&current>=70조건으로위로분기도달불가(A3);상점전화는최초버튼이아닌CallDialog실행콜백에있어명세시점확인필요(A4).실제기기재현은안했으며A1/A2실측누락4/12,1/2와코드의가능경로를구분한다.188건59라벨추가Raw검사에서세션/날짜/중복키/value충돌0,관측34라벨57건고정value/형식위반0. screen_view는라벨2번째구간파생값이므로독립화면증거아님. firebase_screen_class배너1건NULL은발생위치오류확정근거아님. adb/SDK기기미확인으로사용자에게async기기질문대기;실행은stage패키지만.
+
+중요정정: 프론트동결질의로Notion통합가이드를재조회하니팀원모집·새/미래상점변경제외가명시됨. 앞서95팀원라벨없음을즉시구현누락/수정필수처럼표현한판정철회.정적부재사실은유지하나문서정리제외와SDK동결범위확인전에는동결/전환보류로기록.378/904는목표인벤토리이지이번SDK필수전환목록확정수가아님. 기존실버준비카탈로그등록도SDK전환승인아님. 새매핑계속false.
+
+프론트질의14Notion페이지직접확인,스킬notion-research-documentation사용. 모의수강0DA2/course_practice와시간표2-22DA1/timetable는같은버튼실제충돌:0대표/2-22참조권고(value차이도정리). PC식단more버튼/meal본문은현행명세별개유지;같은공용함수라도클릭영역인자분기1회,제목구WEB예외확정필요. 카테고리4항목은기존3-6원문은있으나새계약없고대상제외기록→범위추가승인전기존유지. WEB모바일확장은가이드/DB/카탈로그같이정리필요,복덕방은별도1-3에이미WEB동일계약존재라추가부재단정금지. 팀원/신상점은제외범위맞다면임시구형유지권고,전체WEB완료로보고금지. 공지스크롤정지당1회/50px는합리적제안이나현재명세미정의;초기값/자동스크롤/누적/정지기준및Android70%문제함께정리. 학기변경없는중복선택미전송은실제편집적용계약이면수용가능하나no-op제외명시필요. 모두권고안이며사용자채택/Notion수정완료아님.
+
+근거 outputs/android_logging_full_review_2026-11-08/{summary,static_review,raw_review,발생_위치_시점_검토}.json 및 발생_위치_검토.md,전체_302계약_검수.csv; outputs/frontend_logging_review_2026-11-08/{source_evidence.json,검토_회신안.md}. Notion/SDK/소스코드/Stage/Gold/PR수정없음.메시지전송없음.새활성화/검수전체PASS표시금지.후속명세채택시허용카탈로그/계약수재집계필요. canonical6.37.
+
+
+
+### 6.38 프론트 회신안 개인 Notion 비공개 초안 저장 (2026-11-08)
+
+사용자가프론트답변Notion저장요청후EventLog금지·개인Notion지정. EventLog에는쓰기없음. notion-research-documentation/Notion마크다운스펙읽고creation_mode=draft(parent없음)로개인비공개초안생성성공:41202219-54bc-81ed-bdd5-ea742eb94a0e, https://app.notion.com/p/4120221954bc81edbdd5ea742eb94a0e, 제목프론트엔드로깅질의회신안·모바일웹카테고리. 원본가이드/사전/개별명세/DB속성은변경안함. 회신초안임을명시,미확정사항체크박스미완료. 개인문서링크를개발자에게전송하거나공유권한변경안함.
+
+내용:모의수강0DA2대표권고/value차이확정대기,PCmore/meal구분·제목미결,모바일카테고리기존계약재사용+WEB모바일/category범위정리(복덕방별도1-3WEB재사용,팀원동결대기),새계약없는식단/버스시간표/교통편/Business4개별도초안표(화면main_category/value명시,담당/라벨/이동대상미확정),기존category_*는계약확정전유지,스크롤50px/정지·누적·초기값·자동이동명시제안,학기no-op미전송조건명세화권고. 이문서작성은정책채택/SDK구현/수집검수/새매핑활성화가아님. 실제서비스·Stage·Gold·PR수정없음. 근거 outputs/frontend_logging_review_2026-11-08/private_notion_saved.json.추가수정은이개인문서로이어가며EventLog에쓰지않는다. canonical6.38.
+
+
+
+### 6.39 모바일 웹 카테고리 기존 명세 재확인·개인 회신안 정정 (2026-11-08)
+
+사용자가식단/주변상점에도카테고리명세있지않냐고지적하여원문8페이지재조회. 주변상점1-5(3bd0221954bc82c8a6cd01f8d9c902d4)는현행main_category/DA1/shop_entry계약및WEB (모바일)속성있음;원래문제4메뉴에상점은포함안됨. 식단2-3(d7b...)옛햄버거는삭제/레거시·홈3-6대체안내,현행2-1(c420...)은header전용. 버스2-5(bea...)/2-6(160...)햄버거도삭제이며현행헤더/홈대체계약은있음. 따라서네개모두새명세생성필요로단정한이전표현정정:기존계약재사용→적용범위/플랫폼보완→불가시에만신규. 헤더라벨을모바일main_category에그대로적용하거나삭제계약부활금지. 새로운WEB카테고리현행승인미결은유지.
+
+사용자개인문서4120221954bc81edbdd5ea742eb94a0e의4절전체·3절플랫폼bullet·체크리스트만정확한update_content로수정성공. 주변상점DB에WEB (모바일)옵션이미존재하므로전부WEB로치환하거나옵션새로만들라는지시안함. 원본EventLog/SDK/Stage/Gold변경없음. 근거outputs/frontend_logging_review_2026-11-08/category_recheck.json. 개인문서수정지속,EventLog쓰기금지유지. canonical6.39.
+
+
+
+### 6.40 카테고리 명세 홈 통합·Stage WEB 실제 사진 반영 (2026-11-08)
+
+사용자가 공용 카테고리 명세를 홈화면 리디자인으로 이관하고 중복 원문은 레거시 보존하며 Stage WEB 배포 화면으로 이미지를 갱신하도록 명시 요청했다. 이전 개인 회신안 Event Log 쓰기 금지는 이번 지정 범위에 한해 대체되며, 개인 회신안 자체는 비공개 위치에 보존했다. 홈3-6(d950221954bc83f5b0c401cb41bbc359)에 인덱스, 기존4계약 유지+외부6대표 이관(3-7~3-12)+미확정4검토(3-13~3-16). 원문8개 제목/새대표 링크만 추가하고 본문·이미지·기존 플랫폼·상태 보존. 기존라벨/value/DA/category/screen 유지. 팀원모집동결/WEB확대/SDK승인아님. 가이드·사전·홈부모에 새위치 안내. 새10페이지 부모/중복 정상.
+
+Stage 실제 PC1440/모바일390 촬영으로 홈·부서·시설16페이지와 카테고리13메뉴에 고유PNG25개/이미지블록29개 반영. DOM outline으로 빨간테두리만 표시, 화면합성 없음. Figma/이전사진 보존. 기존16 재조회 본문/DB속성/기존이미지 보존16/16;원문8도 mention표시명 정규화 후 보존. 실제 카테고리13메뉴,가입메뉴미노출(14는명세경로수). 부서 /department/ACADEMIC 목록·복사버튼미표시로 실제 빈화면과위치미확인만기록,기능삭제/장애원인단정안함. SDK실수집검수/플랫폼확대/팀원동결해제와별개. Silver/Gold/Airflow/데이터/PR/공유권한변경없음. 근거 outputs/category_home_migration_2026-11-08/{before,evidence.json,확인_결과.md,stage_screens.json,uploads_*_results.json,PNG}. 이전개인회신안은4120221954bc81edbdd5ea742eb94a0e,대표인덱스는홈3-6.
+
+
+### 6.41 정정: 현행 카테고리 회원가입 제외 (2026-11-08)
+
+사용자 지적으로 과거 계정 명세를 현행 카테고리에 포함한 오류 철회. 현행13메뉴=기존4+이관5+미확정4. 홈3-6 회원가입행제외,3-12는 레거시·현행대상제외/카테고리구분해제. 계정원문0820221954bc834eb41301752196a7d5 제목복원 및 잘못된 홈대표지정안내 철회,원문계약/사진/플랫폼보존. 카테고리관련레거시원문7개. 홈부모/가이드/사전/개인회신안요약정정. 이전6.40의14/6대표/8레거시와evidence.json은정정전기록. 현행WEB에가입버튼추가/타플랫폼계약폐기/SDK변경아님. 이미지25/첨부29변경없음.
+
+
+### 6.42 카테고리 현행13개 대조·본문 명세와 이미지 통합 (2026-11-08)
+
+사용자열거13메뉴와이미지일치.가입제외.이관전원문5개는레거시제목철회/현행계약참조로원제목복원,시간표2-5/복덕방1-3대응문서2개만문서상레거시(계약폐기아님).원래중단인홈3-1~3-5는구분카테고리해제,원문/상태/사진보존.기존6.40/6.41의원문전체레거시표현대체.홈부모/가이드/사전/개인회신안요약정정.
+
+사용자요청으로홈3-6(d950221954bc83f5b0c401cb41bbc359)상단13행표삭제,아래새로깅toggle에①~⑬메뉴별계약+실제StageWEB사진13개통합.9기존계약/4미확정검토/팀원동결유지.이전4개명세·사진·변경이력하단보존.재조회13메뉴제목/13사진/원래4사진/속성동일확인.완전toggle치환no_match는제목기준삽입으로해결,빈번호toggle제목도교정확인.근거outputs/category_home_migration_2026-11-08/inline13_completion.json. SDK/Silver/Gold/Airflow/데이터/PR변경없음.
+
+
+### 6.43 모의수강신청 중복 계약 정리 (2026-11-08)
+
+사용자첫수정작업승인으로모의수강0(e4c0221954bc828f8f77018f22ccff49)현행대표확정. WEB /timetable 우측상단→/course 클릭1회, DA2/course_practice__timetable__course_application__entry__click/timetable/click/value기존미기재. 시간표2-22(36c0221954bc83a9b1c881a0e87ceb81)는문서·중복계약레거시,원래DA1라벨/value·사진·플랫폼·상태는보존. 가이드/사전최신결정추가,사전course_application대표참조정정,개인회신1절원본반영완료및관련문서체크완료.5페이지재조회보존확인. SDK배포/실수집/단일전송/허용카탈로그동기화는별도미완료. 나머지프론트요청및카테고리4미확정유지. Silver/Gold/Airflow/데이터/PR변경없음.근거outputs/frontend_logging_resolution_2026-11-08/course_entry_{before,completion}.json.
+
+
+### 6.44 카테고리13개 최종 계약 — category_navigation / DA2 (2026-11-08)
+
+사용자4계약확정요청및후속6필드만/category_navigation포함/DA2통일지시반영.홈3-6(d950221954bc83f5b0c401cb41bbc359)13개1단toggle은설명/screen_view/event_name/event_label/value/event_category만+사진1장.4미확정은문서정의완료,전체13은service__main_category__category_navigation__detail__click/event_nameDA2.기존4label유지/9label표기변경,기존DA1이던8개문서DA2변경.버스는timetable_entry/search_entry,시간표는service=timetable로구분.Business는owner/owner_entry로외부링크클릭시도측정,실제방문성공/로그인/가입/이용완료아님.value·사진보존.개별9페이지·원문5개·가이드/사전/네이밍룰/홈부모/개인회신안동기화,서비스일반DA배정에본13개예외명시.사전category_navigation2행확장/임시owner_entry feature등록철회.옛앱햄버거3삭제유지및새WEB계약안내.
+
+재조회13/13DA2·category_navigation·6필드·1사진,value/기존사진보존/고유라벨13.기존9개WEB확대/팀원SDK동결해제아님.허용카탈로그/SDK배포/실수집검수미완료,Silver/Gold/Airflow/데이터/PR변경없음.378/904미재집계.최종계약은outputs/frontend_logging_resolution_2026-11-08/category13_final.json.중간category4_plan.json과이전4미확정/DA1초안은사용자후속지시로대체됨.
+
+### 6.45 카테고리 중복 원문 레거시·새 로깅 사진 분리 (2026-11-08)
+
+사용자 후속 요청에 따라 홈 카테고리 13개를 현행 대표로 두고, 다른 서비스의 같은 카테고리 진입 원문은 레거시 이력으로 정리했다. 이전 6.42의 ‘5개 현행 참조 복원’ 결정을 이번 지시가 대체한다. 주변상점·분실물·시간표·복덕방·팀원모집 및 관련 대응 원문 7개 정리, 기존 시설·부서·콜밴·채팅 레거시4개 유지. 총11개 재조회 모두 레거시 표시/현행 새 로깅0개, 원문 계약·사진·플랫폼·상태 보존. 가이드·사전·네이밍룰·홈부모·개인회신안 동기화. 상점 내부 필터나 헤더/푸터 계약 전체를 레거시화한 것이 아니다.
+
+추가 사용자 요청은 ‘새 로깅 안에 과거와 현재 이미지가 함께 있는 경우 현재 자료만 표시’다. Event Log 19서비스/80저장뷰와 현행 후보를 읽고 63페이지 수정, 과거·교체전·보조 이미지109개를 새 로깅 밖의 접힌 ‘이전·보조 참고사진 이력’으로 이동. 최신 Stage 사진이 별도 있으면 새 로깅 WEB에 이동, Figma만 있으면 시안 표시 유지. 플랫폼별 사진/A·B안/다른 동작/스크롤 전후 증빙 보존. 홈 카테고리13개/13사진/DA2/category_navigation 유지. WEB 상점 카테고리·별도 전체보기 위치 미확인은 사진 없음 설명 유지, 부서 복사 위치는 Stage 빈화면+미확인 유지. 63/63 저장 후 재조회로 이미지 파일 전부 보존/로깅 필드·발생 조건·DB 속성 불변/현재 사진 수/이력 위치 검증. 오류·경고0. SQL 조회한도 후 저장뷰·개별fetch로 조사; 전 Notion 워크스페이스 감사나 SDK 검수 완료가 아니다.
+
+근거 outputs/notion_current_images_2026-11-08/{plans_and_backups.json,verification.json,category_legacy_completion.json,확인_결과.md}. SDK/Silver/Gold/Airflow/데이터/PR/공유권한 변경없음. canonical6.45.
+
+### 6.46 별도 사진 이력 삭제·과거/새 로깅 토글 구조 (2026-11-08)
+
+사용자 후속 지시: 별도 ‘이전·보조 참고사진 이력’도 삭제하고 과거 로깅/새 로깅 토글 중심으로 남기며 다른 페이지도 확인, event_label은 변경하지 않는다. 6.45의 별도 이력 보존 결정을 이 지시가 대체한다. 별도 이력63개/그 안의 과거·보조 이미지109개를 Notion 본문에서 삭제했다. 기존 과거 로깅 내부 자료와 새 로깅 현재사진은 보존. 추가7페이지는 배치만 정리: 홈3-6의 ‘내부 로깅’을 ‘과거 로깅’으로 표시하고13메뉴/13사진을 실제 새 로깅 토글 안에 묶음; 내 시간표는 과거 원문과 새 명세를 두 토글로 묶고 WEB 위젯 대응미확정 사진은 그 설명과 함께 새 로깅 안에 배치; 현행 카테고리 이관5문서는 새 계약/사진을 새 로깅 안에 묶음. 신규만 있는 문서에 과거 계약을 만들지는 않음.
+
+70개 수정 페이지 재조회: 별도 이력0, 최상위 토글은 과거/이전 로깅·새 로깅만 존재, 삭제 대상 이외 사진 보존, 기존 새 로깅 사진 보존, 과거/새 로깅의 event_label 및 필드·발생조건·DB속성 동일. 사진이 새 로깅으로 들어간 내 시간표의 현재사진0→1은 기존 외부 사진 이동이며 내용 불변. 12개 최신 Stage 캡처 설명에서 이제 삭제된 Figma/이전사진 이력 보존 문장만 정리. 사용자가 물은 event_label 불변은 이번 사진/토글 정리 기준이며, 앞서 승인한 카테고리13개 DA2/category_navigation 계약 변경과 별개다.
+
+최종 근거 outputs/notion_current_images_2026-11-08/final_two_logging_sections.json (전후본문·70검증 포함). 과거 verification.json/확인_결과.md의 별도이력 보존 설명은 이전 단계 기록이며 최신은 이 결정. SDK/Silver/Gold/Airflow/BigQuery데이터/PR/공유권한 변경없음. canonical6.46.
+
+### 6.47 플랫폼 속성22개 직접 반영·PC/모바일WEB 구분 (2026-11-08)
+
+사용자 ‘platform 선택값으로 수정하는 것 맞냐’ 확인 후 ‘반영해줘’로 실제 속성 수정 명시 승인. 현행 새 로깅307페이지를 대조하고 확인 가능한22개 platform 다중선택 값을 수정했다. 홈·버스·시간표 데이터소스3개는 기존 옵션/색상/ID/나머지스키마를 보존하며 WEB (모바일):brown만 추가. 주변상점은 기존4옵션 사용. 22/22 재조회 platform 일치·본문바이트 동일·다른속성 동일, 스키마3/3 보존 확인.
+
+수정: 상점통합뒤로가기 7ac는 WEB+WEB(모바일)+ANDROID+IOS, 상점정렬/퀵필터2개·버스시간완료1개·시간표목록2개에는WEB모바일추가. 홈카테고리대표+개별9개에모바일웹범위명시(기존WEB인6개는WEB모바일로구분); 하단내비4·프로필내시간표·셔틀탑승권의일반WEB은WEB모바일로구분. 페이지플랫폼은포함된계약합집합이며13카테고리모든동작이모든앱에서지원된다는뜻아님.사용자가기존WEB모바일범위미결후이번메타데이터반영승인.팀원SDK동결해제/새네이밍SDK일괄전환승인은아님.
+
+확인한GitHubdevelop고정커밋: WEB9b6b7a2a(코드969파일),Android24355b4774(2324),iOS1d7e3de6(1226). 코드라벨부재를플랫폼미지원/SDK결함으로단정안함. 계정학생외부인/비밀번호수정은WEB대응문서+앱대표로정상분리라속성유지. Click/Swipe/Logo를플랫폼모두에동일복원안함;Android시스템뒤로가기는BackHandler에서스와이프로뭉침,WEBpopstate제스처단독구분안됨,iOS기존label은코드존재. 버스조회자동실행/팀원팝업구메모/구디자인위치/퀵필터일부지원은별도검토. StageUI조회timeout으로서비스전체장애또는수집정상판정안함.
+
+근거 outputs/logging_platform_audit_2026-11-08/{final_platform_apply.json,전체_플랫폼_점검.csv,확인_결과.md,apply_plan.json,code_presence_matrix.json,*_code_index.json,web_source_manifest.json}.전체인벤토리693행,본문조회437,현행새명세307;나머지레거시/미조회표시이며693개SDK전수통과아님.원문event_label/본문전체/상태·제목·다른속성/SDK/Silver/Gold/Airflow/BigQuery데이터/PR불변. Notion가이드의과거범위대기메모와허용카탈로그는이번속성변경으로자동동기화되지않음. canonical6.47.
+
+### 6.48 프론트 요청별 반영 현황·개인회신안 플랫폼 상태 갱신 (2026-11-08)
+
+프론트 요청별 현재 반영 현황을 사용자 요청으로 Notion 원문7개+통합가이드+개인회신안과 대조. 완료: 모의수강0 DA2/course_practice 대표·시간표2-22 중복레거시, 카테고리4개 새계약+13개최종DA2/category_navigation·사진, WEB모바일platform속성(이번22개반영포함). 부분: PC식단more/meal구분은기존대로유지하나제목클릭·공유핸들러경계미확정. 보류: 팀원모집SDK동결범위/전환,모바일웹상점이새/미래제외컴포넌트인지확인. 미반영: 공지스크롤정지1회/50px세부조건과학기no-op미전송은개인회신안권고에만있고원본4-2/2-13에는명시없음. 임의채택·SDK검수PASS로승격안함.
+
+이번후속으로개인회신안4120221954bc81edbdd5ea742eb94a0e의플랫폼3절·표·대기문구·체크리스트와상단과거범위문구를현재22개속성반영결과로갱신. 통합가이드3c30221954bc8214b1c481c5bbb6fba5상단에최신platform결과와SDK동결/실수집미완료구분callout추가. 6.47의‘Notion가이드과거범위대기문구자동미동기화’이후실제후속동기화완료. 개인회신안은계속비공개,외부메시지/공유변경없음. event_label/개별22페이지본문·발생조건/SDK/Silver/Gold/Airflow/데이터/PR변경없음. 근거outputs/logging_platform_audit_2026-11-08/frontend_request_status.json. canonical6.48.
+
+### 6.49 프론트 잔여 기준 원본 반영 완료·플랫폼 누적27 (2026-11-08)
+
+사용자 ‘나머지도 전부 다 반영해줘’로 미완료 프론트 기준의 원본 문서 반영 요청. 원본5개(홈1-3 473,식단1-2 d400,게시판4-2 429,시간표2-13 655/2-14 0e7)+개인회신안412...+통합가이드3c3의7페이지수정. PC제목·전체보기·더보기=기존main__main__more__click/DA1/식사시간_더보기,본문=기존cafeteria__main__meal__click/DA1/식사시간,코너홈1-4.공유핸들러클릭영역분기1회확정. WEB스크롤200ms정지·직전정지점대비50CSSpx이상1회,미만누적없음·기준점갱신,초기/복원/자동스크롤제외. 학기편집추가/삭제변경집합0미전송,유효한사용자적용에기존edit_apply1회,서버성공이벤트로재정의안함/자동API재시도추가전송금지.
+
+동결범위문서확정:팀원전용내부화면src/pages/team/**·src/components/Team/**등의기존team_recruitment_*유지.공용/category13(팀원진입포함)은이미정의된별도DA2/category_navigation신계약. 모바일상점은src/components/Store/mobile/**및해당목록/검색/상세/메뉴/리뷰모바일렌더경로·KOIN_ORDER_WEBVIEW기존수집유지.같은/store라도PC렌더·공용category·헤더푸터로동결확대안함.PC신형/모바일기존공존허용,버전/기기/경로로구분하며전체WEB전환완료표시금지. 정책정의이며실제SDK코드는수정하지않음.
+
+원본5개platform에WEB모바일추가해기존22+5=누적27.게시판59b/식단277데이터소스에기존옵션·색상·ID·다른스키마보존하며WEB모바일만추가. 식단옵션부재오류1회는스키마추가후재시도로해결.7/7재조회보호필드event_label/DA/category/screen_view/value·사진·다른속성보존,5개platform/2개스키마검증성공. 원문발생조건·설명은사용자요청으로보완했으므로6.47/6.48의‘본문불변’은이전platform단계기록이며이번최신본문이우선. 개인체크리스트문서정의완료,SDK/배포/실수집/카탈로그·검수목록후속동기화미완료.공유권한/메시지/SDK/Silver/Gold/Airflow/데이터/PR변경없음.근거outputs/frontend_remaining_requests_2026-11-08/{changes_and_backups.json,completion.json,확인_결과.md}. canonical6.49.
+
+
+
+
+### 6.50 최신 매핑 기반 Gold 확장 설계 제안 (2026-11-28)
+
+기존 승인 계약은 Gold 두 테이블·사용자 44열/지표 20열로 유지한다. 최신 명세 30ed836과 Silver 매핑 4760374의 17개 서비스·1,025개 플랫폼 계약을 검토한 별도 설계 초안은 `outputs/gold_design_latest/report.html` 및 `design_contract.json`에 저장했다. 기존 8개 활동 서비스 이외의 분석 범위는 아직 승인되지 않았다.
+
+선택적 확장안은 사용자 마트에 서비스별 일별 이벤트·Entry·Core 건수를 담는 `service_activity_facts` 배열 1열을 추가하는 45/20 구조다. 이는 미승인 제안이며 현재 SQL·스키마·BI 계약을 변경하지 않는다. 신규 서비스의 활동 기준·리텐션·퍼널을 자동 확정하지 않는다. Stage 11/25~26 매핑 검증만으로 전체 수집 완전성·가입 성공·메인 방문·세션 검증이나 Gold 공개를 승인하지 않는다.
+
+Stage 수동 반영 기록은 PR #32의 문서 커밋 `91556f438f44140aa5ea05774381910cf9dd3d66`에 업로드했다. PR은 Draft·미병합이며 자동 매핑은 기본 비활성이다. 이번 정리에서 추가 테이블 쓰기·운영 반영은 하지 않았다.
+
+
+### 6.51 PR31·32 병합 및 자동 배포 분리 (2026-11-28)
+
+사용자 승인으로 #31을 e0bf7a7로 병합하고, #32를 main으로 변경한 뒤 최종 트리·변경 목록을 대조하여 e535f0a로 병합했다. 원격 main 내용은 검증한 #32 91556f4와 동일하다. 재검사 #31 30개·#32 99개 통과. 독립 GitHub 승인 리뷰·CI 통과로 표현하지 않으며 저장소 규칙을 우회하지 않았다. #33·#34는 Draft·미병합 유지.
+
+Windows 예약 작업 disable은 접근 거부로 실패했다. 대신 업데이트 스크립트 진입부에 차단 파일 검사 추가: `Documents/Codex/2026-11-21/new-chat-2/outputs/koin-docker-deployment.disabled`가 있으면 Update/Setup/Install을 Git·Docker 호출 전에 종료한다. 실행 시험으로 차단 확인. 멈춘 업데이트는 자식이 Docker version 조회뿐인 것을 확인하고 종료했다. 예약 작업 자체는 여전히 활성 상태이다. 배포 승인 전 차단 파일 제거·스크립트 원복 금지. 원본 스크립트·작업 XML은 outputs/merge_gate에 보관.
+
+병합 전후 컨테이너 12개 ID·시작 시각·상태·마운트 동일. 테이블 쓰기·실행 코드 배포·매핑 활성화 없음, 기본 false/[] 유지. 기존 Stage pending·paused 재개 없음. Gold 승인44/20 유지, 45/20은 미승인 초안. 근거 `outputs/merge_gate/{result.json,review.json,final_integration.json,runtime_before.json,runtime_after.json,deployment_after.json}`. 다음 Gold 작업은 고정 입력·품질 확인 및 dry-run 후 격리 후보 계산이며, Stage Airflow 재개나 #33/34 병합은 선행 필수가 아니다.
+
+
+### 6.52 최신 GitHub 기준 Gold 개발 적재·Silver 재검증 (2026-11-28)
+
+사용자는 모든 로깅 기준을 최신 GitHub KOIN_DATA_LOGGING으로 고정하고, 개발자 SDK 수정 완료를 기다리지 않고 Gold 개발을 진행하도록 확인했다. 기준 명세 main30ed836·KOIN_DATA main e535f0a를 작업 종료 시 재조회하여 동일함을 확인했다. 기존44/20 계약 유지, 선택적45열 확장 미구현.
+
+11/25~26 Silver 입력과 User 스냅샷 2026-11-28T10:52:04.836321Z를 고정해 최신 main의 두 Gold SELECT를 오프라인 컴파일하고 dry-run했다. 예상 처리량 합계14,035,549바이트, 출력44/20열. QA 데이터셋 qa_gold_20261128105804에 사용자5,398행·지표62,450행 계산, 검증13개 위반0. 사용자의 후속 ‘기존 gold를 비우고 거기에 추가’ 명시 요청으로 Stage gold 두 기존 테이블을 한 트랜잭션에서 DELETE/INSERT했다. Job stage_gold_development_202611281105_load 성공, 별도 verify Job에서 후보와 전체 내용 차이0. Silver etag 보존, 운영·Airflow·대시보드 수정 없음.
+
+이것은 사용자 승인에 따른 Stage 개발용 적재이며 공식 공동 공개 승인과 구분한다. 표준 공개 경로의 검증 플래그를 true로 위조하거나 공개 검사를 해제하지 않았다. 기존 입력 전체65,301행을 사용하는 개발 후보로 과거·시스템·보류 로그도 포함된다. 가입일 행은 계약상 과거 이력3,378행을 포함(이벤트0·활동0), 이벤트 활동 사용자×일2,020행. 사용자 출력 최소2018/8/26은 가입 전용 행이며 과거 이벤트 재적재를 뜻하지 않는다. 공식 수집 완전성·가입 성공·매핑 전 구간·세션·메인 방문·퍼널 지원은 아직 false. 리텐션 분자와 가입 리텐션은 null, 퍼널 완료 false 보존.
+
+최신 Silver 실제 값 재검증11개 위반0. 적용 범위는11/25~26의 정상 계약22,610건(이전변경22,606)이며 전체22,103,012행 재분류나 자동 적용은 아니다. 계약 불일치511·과거/미등록구조1,203건 보류, 동결1,754·기타과거/시스템39,223건 보존. 전체 구간 unmapped37,267건이 존재하며 정상 새 계약 안에서만0이다. Android _debug 비교정규화·원문보존. value/screen 명세 준수 전수 인증으로 표현하지 않는다.
+
+qa_gold 두 후보는 Stage gold로 물리 복사 및 사후 검증을 완료하여 이번 작업의 의존성이 없다. 정리 가능한 상태이지만 삭제는 아직 실행하지 않았다. QA는48시간 만료, 기존 Stage gold 결과는 QA 만료와 무관하게 유지된다. qa_silver_mapping은 별도 Silver 보관·복구 자료로 자동 정리 승인하지 않는다. 이번 기록된 총과금처리량376,438,784바이트, $10/TiB 가정 계산비용약$0.003424(실제청구아님·무료잔여량미확인·저장별도).
+
+근거: outputs/gold_main_preflight/{report.html,evidence.json,qa_result.json,stage_load_result.json,result_execute_verify_silver_live.json,held_logging.csv,columns.csv}. 자동화는 계속 차단/paused이므로 SDK 수정만으로 대시보드 자동 갱신이 시작되지는 않는다. GA4→Silver→Gold 재계산→BI 갱신을 검증 후 연결한다.
+
+
+### 6.53 QA Gold 정리·Production Silver 조회 결과·대시보드 기능 (2026-11-28)
+
+사용자의 삭제 요청으로 qa_gold_20261128105804의 정확한 후보2테이블과 빈 데이터셋만 삭제했다. 삭제 전 새Job gold_qa_cleanup_202611281115_verify에서 기존 Stage gold와 전체 내용 차이0, 삭제 후 Stage silver/gold etag 보존 확인. qa_silver_mapping은 복구 보관본으로 유지하며 삭제 승인받지 않았다. 삭제 근거 outputs/gold_main_preflight/qa_cleanup_result.json.
+
+사용자는 Production Silver를 수정하지 말고 조회 결과만 채팅에 보고하도록 지시했으며, 정상일 때만 Production Gold 추가를 조건부 승인했다. 읽기 전용7조회로 전역 이벤트22,382,114행의 ID중복/필수키NULL/적격User결합누락0 확인. 가명ID NULL3행은 허용 익명으로 사용자Gold제외. User58,262행의 키/최초관측/관측기간역전/현재회원원천속성 불일치0. 그러나 최근11/25~26 정상계약22,610건 중분류22,606건이최신매핑과다름(Android12,399/iOS10,207). 이중unmapped17,104. WEB정상새계약관측0은 오류단정불가. SDK라벨이정상이어도현재운영분류가옛정책인문제다.
+
+Production Silver최신날짜11/26. GA4원천에는KST11/27실제이벤트30,096행(Android15,692/iOS14,404)이존재한다. 일별원천최종갱신11/28 15:36 KST,Silver09:00경; 지연도착후재처리필요가능성이있으나구체DAG이력미조회. 원천행수는중복제거후Silver기대행수와구분. 회원원천koin_users최종갱신11/15 16:17 KST·최신가입11/15 08:42라실제MySQL최신성추가확인필요. 현재테이블간속성일치0만으로원천최신성을인증하지않는다. 운영세테이블조회전후metadata동일,데이터/설정/Gold수정없음. 정상조건미충족으로ProductionGold미생성. 예산4GiB이내과금처리량2,467,299,328바이트($10/TiB가정약$0.02244,실제청구아님). 근거 outputs/prod_silver_review/{report.html,summary.json,result_execute.json,mapping_mismatches.csv}.
+
+사용자요청으로현재44/20기반대시보드기능41개를영역별문서화: 전체활동12/서비스5/속성참여6/리텐션이탈9/퍼널6/상태3. outputs/gold_main_preflight/dashboard_features.{html,json,csv}. 화면구현·운영배포완료가아니며SQL제공/추가차트SQL필요구분. 개별서비스지표는8개와앱전체; 최신명세17서비스전체확장아님. 플랫폼은사용자일별대표플랫폼만있고리텐션집계/퍼널세션플랫폼필터는없음. first_seen신규와가입/서비스첫사용구분,기본사용자수는pseudoID. 신규원시라벨/value/screen검수는Gold2테이블만으로불가. DAU등개발가능하나공식리텐션/퍼널은완전성/성숙검증전NULL·대기. 자동갱신/대시보드연결미활성상태유지.
 
 ### 6.54 Production Silver 이전·Gold 생성과 자동 갱신 연결 (2026-11-28)
 
@@ -6335,3 +6625,91 @@ job_1Va7RiIWCAHLnuKuwpZ_6TT-RmUd, job_NHIuuQfFuJY0TUcEQrbIW1ADxn_5.
 Silver 최신 정확 계약의 승인 범위를11/25부터 이후 날짜까지 확장했다. 이 변경은 원문이나 과거전체 재분류·미등록 정상 승인이 아니다. Gold 이벤트 기간은11/25부터 실행 기준 전날까지이며, Silver 과거전체와 같지 않다. 가입 전용 과거행은 기존 계약대로 포함한다. 모든 공식 KPI 검증 게이트false·가입리텐션/집계분자NULL·is_completefalse 유지. 가입 원천 최신성 등은 별도 미검증 상태다.
 
 운영 컴파일/스키마/dry-run(모델 합계18,552,383bytes), 로컬 회귀118개 통과. Airflow와 동일한 실행 함수로 첫 실제 갱신 Job gold_refresh_51659d7b77e36644b5f17a76 완료. 후보와 실제 전체내용 비교 후 커밋, 새 조회에서 두 대상의 배치불일치0·미검증값위반0·44/20열·6397/92619행 확인. 갱신425,721,856bytes+확인20,971,520bytes 청구처리량. 첫 시도의 DAG 탐색 경로 충돌은 원복 후 패키지를 dbt 경로로 옮겼고, Python 환경 격리 문제도 수정했다. 확인 후 두 기존DAG unpaused상태복원. 수동DAG실행/Slack메시지는 하지 않았다. 첫 예약실행 성공은 아직 미관측이며 다음09시결과로 확인해야 한다. Superset새Gold대시보드등록/시각화는 별도다.
+
+### 6.55 Superset 기초 현황을 확정 KPI4·그래프6 틀로 정정 (2026-11-28)
+
+사용자 요청으로 Superset dashboard8(koin-gold-overview)을 만들었다. 최초 가능한 활동지표10개를 구성했으나 확정기획과 다르다는 사용자 지적을 반영하여 ‘코인 KPI 대시보드 · 구성 초안’으로 정정했다. 최신명세 c11f07d와 본문 확정안 기준, 사용자의 최종 범위는 ‘표시할 수 있는 것만·틀만’이다. KPI4(MAU/월신규/D1~D7범위리텐션/주간미복귀)는 준비상태를 표시한다. 그래프6(퍼널/코호트/커브/서비스이용/서비스DAU/서비스이탈) 중 현재 서비스이용·DAU만 지원6서비스의 실제 관측값을 표시한다. 메인·계정 제외, 서비스 신규/기존·WoW는 미제공. 나머지는 관측·검증 또는 정의 확정 대기로 표시한다. 두 수치 그래프와 8개 상태 자리가 있는 틀이며 10개 기능 완성이 아니다.
+
+Gold 물리데이터셋30/31을 사용하고 Virtual Dataset이나 BI 임의 Join은 없다. Gold 계산 SQL·실테이블·Silver·Airflow는 수정하지 않았다. 날짜 필터 기본11/25~현재, 실제관측11/25~27. 기간 관측1691개식별자는월MAU가아니므로KPI로표시하지않는다. ProductionSilver와동일집합1691·차0/95423이벤트이고DA1/2관측1581·Entry1067과구분한다. 월전체입력없음·서비스최초관측기준없음·현서비스이탈56일과미정정의차이·검증게이트false가남는다. UI대기상태를0%나정상완료로표현하지않는다. 소스PR35는ffa7cda로병합했으며이번Supersetmetadata수정은새코드배포가아니다. 결과와 readiness는 outputs/gold_superset_dashboard에보관.
+
+
+### 6.56 현행 서비스 소유권 및 Superset 그래프 틀 적용 (2026-11-28)
+
+사용자 확정에 따라 홈39라벨을 목적 서비스로 분리하고 배너·사장님을 서비스 분석에서 제외했다. 동아리는 WEB만 포함하며, 홈은 하단 홈 버튼 클릭으로 실제 메인 방문과 구별한다. 현행19개 보고 서비스·공통 기능은 Gold dim_logging_services와 mart_service_user_daily에 저장한다. 원래 Silver의 논리 서비스·원문·퍼널 단계는 보존한다. 이 결정은 앞선 폴더17그룹 분류 및 동아리 제외 이력보다 최신이다.
+
+최종 공동반영 job gold_refresh_4cbd1056b526fc3baea104e8: 사용자6397행44열, 기존집계92619행20열, 서비스관측3693행20열, 카탈로그19행13열. QA 및 최종9검사 위반0, 회귀134개 통과. 기존 daily/monthly 예약 활성 상태 복원.
+
+Superset은 KPI H2 제목을 추가하고 네 상태표를 퍼널·코호트 히트맵·리텐션 선·서비스별 이탈 가로막대 유형으로 교체했다. 서비스 선택은 여섯 그래프에 적용한다. 단, 네 지표의 계산 SQL은 아직 연결되지 않았다. gold.vw_service_graph_readiness는 틀을 위한 명시적 준비 상태 뷰이며 모든 rate/reached_users는 NULL, metric_ready=false다. 확정0% 또는 임의 데이터를 만들지 않는다. 실제 이용 사용자·DAU만 수치가 있다. 새 로그 유입이나 Airflow 성공만으로 이 네 지표가 자동 완성되지 않는다.
+
+전체서비스 리텐션 계산 범위 연결, 수집 완전성, 퍼널 단계 의미·메인 방문·가입 성공·세션·순서 및 서비스별 이탈 정의 검증을 별도로 완료해야 한다. 검증된 관측 구간만 공개한다. 11/25 최초관측 D1~D7은12/2까지의 입력이 필요하며 데이터 완전성 확인 전 확정하지 않는다. 물리 Gold 신규 조회뷰만 추가했고 Silver/raw 변경은 없다.
+
+
+### 6.57 GitHub 현행 계약의 서비스 진입 퍼널·재관측 계산 검증 (2026-11-28)
+
+사용자는 최신 GitHub 현행 계약만으로 실제 내부 로깅을 조사해 단계 구성을 요청했고 시간표·게시판 검색을 별도 경로로 확정했다. c11f07d9b89ed4fa465dcc704b11c6baa19f4037 기준17경로46단계, 기존 메인 시작 정의와 다른 github_current_service_entry_v1 버전이다. 공통 첫 단계에 실제 메인 방문을 가정하지 않는다. 가입 마지막 단계는 가입 신청 버튼 클릭이며 서버 가입 성공으로 부르지 않는다. 시간표 검색 경유는WEB, 게시판 검색 경유는ANDROID/IOS, 동아리는WEB 전용이다. 기본/검색은 중복될 수 있어 합산하지 않는다.
+
+Gold의 기존 service_name/funnel_stage를 그대로 사용하던 후보에 과거 자동·메인·가입 라벨이 섞이는 문제가 확인됐다. Gold evidence를 현행 계약 정확 일치로 제한하며 Silver·과거 원문·일반 AnyEvent 활동은 보존한다. 새17경로는 별도 명시적 label/name/category/platform/논리서비스/경로/value 조건으로 계산하고 같은pseudo·같은유효세션·같은플랫폼·엄격한시각순서로 접두 경로를 구한다. 동률/플랫폼충돌은 공개 대상에서 제외한다. 화면 대조·완전성·세션 종료/지연 정책이 미완료여서 is_complete는false를 유지한다.
+
+실데이터 임시 검증 gold_current_validation_7e35552b9ac65b: 순서/세션/필드/레거시/debug/자정 사례 통과, 관측 서비스15개·재관측2706행·독립JOIN계산불일치0. 전체회귀143개 통과. 전체후보 gold_strict_qa_16fd22e969e91e: 기존사용자6397행·이벤트95423건 보존, 새퍼널후보1871개, 집계95325행20열, 과거메인경로0·기존signup3단계까지만. 기존6개실테이블etag불변인 임시계산에서 먼저 검증했다.
+
+자동 갱신에 새후보를 연결하되 물리4개·원래44/20컬럼은 유지한다. 새퍼널은기존배열에버전분리, 진단재관측은 observed_contract_retention_daily/weekly 및 reporting:서비스키로20열저장한다. 진단은 current_contract_any_event_diagnostic이며 공식Entry리텐션으로오인하지않도록 분자NULL·완료false·속성필터미제공을전용검사한다. 그래프수치는공개검증전NULL이다. 서비스별이탈기간·주간커브해석은미확정으로임의생성하지않는다.
+
+대시보드에17개퍼널경로선택을추가하고기본/검색4경로API조회검증. 퍼널은기간내pseudoDISTINCT, 커브는서로다른anchor코호트를합쳐평균내지않도록구분한다. 실제브라우저시각검토는별도다. 운영반영최종Job·예약복원결과는실행후인계문서에기록한다.
+
+
+#### 6.57.1 실제 반영·필터 확인
+
+공동반영 gold_refresh_6622a79559122aa2dbd65149 commit, 후속10검사위반0. 사용자6397/44열·집계95325/20열·서비스3693/20열·카탈로그19/13열. 기존44/20구조에새17퍼널1871후보·진단2706행연결,모든공식분자NULL/완료false보존. 예약daily/monthly원래활성상태복원. Silver/raw변경없음.
+
+서비스/플랫폼필터의enableEmptyFilter를false로바꿔무선택=전체,다중선택/전체선택지원. dim_reporting_platforms는WEB/ANDROID/IOS선택metadata뷰이며관측사용자나이벤트를만들지않는다. usage뷰의catalog×date×플랫폼도메인LEFTJOIN으로미관측서비스는값NULL로유지해WEB선택/전체플랫폼선택에도19서비스가보존된다. NULL16행은기존미관측placeholder에서기인했고실제서비스fact플랫폼NULL은0건. 구간11/25~27에는WEB의현행서비스계약일치0,전체AnyEventWEB4pseudo는과거/자동이벤트로구분했다. 플랫폼필터는usage/DAU에만적용하며미검증퍼널에일별대표플랫폼을임의적용하지않는다.
+
+
+### 6.58 서비스별 단일 퍼널과 관측 경로 역피라미드 (2026-11-29)
+
+사용자는서비스별한퍼널로단순화하고역피라미드그래프로표시하도록요청했다. 시간표/게시판각각검색전용경로를빼고기본경로에통일,15서비스40단계다. 검색은필수아니며검색한사용자도기본경로에포함하되별도인원합산은금지한다. Gold현행v1기본경로정의는변하지않으며구검색이력은삭제하지않고조회목록에서제외,자동갱신구성15개로반영했다.
+
+Superset역피라미드는Gold사용자마트의같은세션·엄격순서경로를기간내pseudo DISTINCT로집계한관측사용자수다. 공식완료/공개gate는false그대로이며관측값진단표시로구분해확정전환율·이탈률은표시하지않는다. 미관측은빈차트다. 퍼널서비스단일선택으로서비스간인원을섞지않고다른그래프의전체/복수서비스선택은유지했다.
+
+실제조회:주변상점166→139→78,식단476→247→4,버스104→83→82,게시판117→46,시간표4→1,동아리WEB미관측. 기본선택기간11/25:now·실제Gold입력11/25~27기준.15개선택옵션유일성·6서비스조회·단계별인원비증가검사통과.4물리마트etag불변,Silver/raw수정없음,예약상태변경없음. 실제브라우저픽셀검사는별도다.
+
+
+#### 6.58.1 퍼널 차트 등록 이름 정정
+
+브라우저Unexpected error의원인은등록되지않은viz_type echarts_funnel지정이었다. Superset4.0.2의실제등록이름은funnel이다. chart56메타데이터·params·query_context와후속생성스크립트를funnel로수정했다. 설치번들4725.ed2b252ca1c99841413a.entry.js등록·대시보드form_data응답·166/139/78데이터일치검사통과. 데이터나Gold계약은변하지않았다. 실제브라우저렌더링검증과SQLAPI조회성공은구분해야한다.
+
+### 6.59 독립 검증과 공식 완료 판정 보류 (2026-11-29)
+
+검증 대상은 GitHub 로깅 main `c11f07d9b89ed4fa465dcc704b11c6baa19f4037`, Gold 입력 2026-11-25~27(KST), 원천 스냅샷 2026-11-28 14:46:53.159121 UTC다. 이는 최신 실시간 전체 기간을 보증하는 결과가 아니다.
+
+- 서비스 사용자 수·DAU: 독립 사용자×일×서비스 집합 대조 7개 위반 0, 실제 대시보드 조회 및 DAU 41개 셀 차이 0. 식단 기간 고유 사용자 954명은 일별 사용자 합계 1,566명과 구별하여 집계했다.
+- 퍼널: 현행 15서비스·40단계. 단계 정렬·내부 인원·첫 단계 대비 관측 비율을 수정했다. 회원가입 관측 인원은 5→5→5→4다. 저장된 1,693개 경로의 단계 근거 2,762개를 원천으로 추적했고 순서·중복·원천 누락 등 6개 검사 위반 0이다.
+- 원천 대조: Gold 대상 원천·Silver 이벤트 각각 95,423개, 양방향 키 차이 0. 사용자·세션 키 5,371개에서 스트림 혼재 0. 이 결과만으로 세션 종료 정책이나 최종 수집 완전성이 확정되지는 않는다.
+- 화면 필드: 선택한 퍼널의 name/category/platform 일치 이벤트 6,486개에서 사용자 정의 screen_view 누락·값 불일치·중복 키 0. 자동 이벤트 이름 screen_view와 DA1/DA2의 사용자 정의 screen_view 파라미터는 별개다. 전체 로그 모든 필드가 정상이라는 뜻은 아니다.
+
+#### 원천 수정이 필요한 로그
+
+| 플랫폼 | event_label | GitHub 기대값 | 실제값 | 이벤트 건수 |
+| --- | --- | --- | --- | --- |
+| ANDROID | shop__main__shop_entry__popular_entry__click | event_name=DA1 | DA2 | 194 |
+| ANDROID | main__main__shop_entry__main_entry__click | event_name=DA2 | DA1 | 10 |
+| ANDROID | timetable__main_profile__timetable_entry__entry__click | event_name=DA1 | DA2 | 1 |
+| ANDROID | callvan__callvan_list__callvan_write__entry__click | value=모집하기 | NULL | 4 |
+| IOS | callvan__callvan_list__callvan_write__entry__click | value=모집하기 | NULL | 7 |
+
+건수는 사용자 수가 아닌 이벤트 수다. Android 비교 시에만 _debug 접미사를 정규화하며 원문은 바꾸지 않는다. event_name 불일치 205건과 value 누락 11건을 정상 계약으로 완화하거나 Gold에서 값을 채우지 않았다. 콜밴팟 관측 퍼널 43→0→0은 이 누락의 영향을 받으므로 실제 사용자 이탈로 해석하지 않는다. 로그 수정은 SDK 담당자의 별도 작업이며 외부 저장소·명세는 변경하지 않았다.
+
+#### 완료 판정과 반영 범위
+
+공식 완료 판정은 실제 timeout·지연 허용 시간·배포/원천/화면/값/수집 범위 근거가 모두 검증된 정책에서만 가능하도록 구현했다. 기본값은 비활성이고 실제 정책값을 임의로 넣지 않았다. 로컬 회귀 158개와 BigQuery 합성 경계 사례 20개가 통과했다. 합성 시험의 시간값은 운영 정책이 아니다. 전체 후보 계산은 사용자 6,397행·이벤트 95,423개·현행 경로 1,693개를 보존하고 공식 완료 0개다.
+
+기본 비활성 코드만 기존 Gold 자동 갱신 경로에 반영했고, 이번 감사에서 실 Gold·Silver·원천 테이블은 수정하지 않았다. daily/monthly 예약은 기존 활성 상태로 복원했다. PR 병합·Slack 전송·수동 DAG 실행은 하지 않았다. 실제 브라우저 화면 렌더링은 미검증이며, API 메타데이터·조회값 검증과 구분한다.
+
+공식 퍼널·리텐션 검증은 아직 완료가 아니다. 실제 세션 종료/지연 정책, 최종 수집 구간 근거, 위 필드 불일치 해결이 남아 있다. 현재 퍼널 비율은 관측 접두 경로의 첫 단계 대비 비율이며 공식 완료 세션 전환율이 아니다.
+
+### 6.60 두 테이블 통합 45/20 전환안 (2026-11-29)
+
+사용자가 원래 두 물리 Gold로 통합 검토와 GitHub 최신화를 요청했다. 기존 사용자44컬럼을 보존하고 service_activity 배열1개를 추가하는45/20 코드를 선택했다. 집계20·기존 퍼널 배열·공식 검증 대기는 유지한다. 서비스 관측3,693행은 사용자6,397행 안에 보관하며19서비스 목록은 GitHub 계약의 코드 상수와 배치 메타데이터로 생성한다. 조회뷰4개는 유지하여 목표 탐색기 항목은2 BASE TABLE+4 VIEW다. 보조테이블2개 삭제는 운영 전환·외부의존성 확인·복구보존 이후 별도다.
+
+읽기전용 포장/해제8검사 위반0, 사용자44/서비스20/목록13 필드 전체 내용과 기간사용자·DAU·플랫폼 일치. 이벤트95,423개 보존. job gold_two_table_review_d1609008cbd1695b,30MiB. storage_layout=two_table_v1은 명시적 승인과45컬럼 스키마 이행이 필요하며 기존 four_table_v1 기본 동작을 유지한다. 이번 작업은 코드·문서·PR 준비이며 운영 스키마/데이터/뷰/승인파일/스케줄 변경과 보조테이블 삭제를 수행하지 않는다. 상세 절차는 docs/gold_two_table_migration.md.
+
+추가 조회 동등성 검증에서 서비스 이용·그래프 뷰의 중복을 포함한 전체 결과도 일치했다. 최종 보존 검사10개 모두 위반0, job gold_two_table_review_b3ee723083492728,40MiB다.

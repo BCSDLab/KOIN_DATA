@@ -50,3 +50,22 @@ def schema_sql():
 
 if __name__ == '__main__':
     print(schema_sql())
+
+# 두 테이블 전환은 명시적 이행 후에만 활성화한다. 기존 44/20 기본 계약은 유지한다.
+SERVICE_ACTIVITY_FIELDS = [
+    ('reporting_service_key','STRING'), ('service_label','STRING'),
+    ('event_cnt_day','INT64'), ('entry_event_cnt_day','INT64'), ('core_action_cnt_day','INT64'),
+    ('session_cnt_day','INT64'), ('engagement_msec_day','INT64'),
+    ('logical_service_names','ARRAY<STRING>'), ('platform_dominant','STRING'),
+    ('first_service_observed_dt','DATE'), ('first_service_history_verified','BOOL'),
+    ('service_user_segment','STRING'), ('coverage_verified','BOOL'),
+    ('history_start_dt','DATE'), ('history_end_dt','DATE'), ('logging_spec_revision','STRING'),
+]
+SERVICE_ACTIVITY_TYPE = 'ARRAY<STRUCT<' + ', '.join(n+' '+t for n,t in SERVICE_ACTIVITY_FIELDS) + '>>'
+TWO_TABLE_USER_COLUMNS = USER_COLUMNS + [('service_activity', SERVICE_ACTIVITY_TYPE)]
+
+def tables_for_layout(layout='four_table_v1'):
+    if layout not in ('four_table_v1','two_table_v1'):
+        raise ValueError('Unknown Gold storage layout')
+    return {name: ((TWO_TABLE_USER_COLUMNS if layout=='two_table_v1' and name=='mart_kpi_user_daily' else columns), partition, clusters)
+            for name,(columns,partition,clusters) in TABLES.items()}
