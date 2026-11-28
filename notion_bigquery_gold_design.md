@@ -6318,3 +6318,10 @@ job_1Va7RiIWCAHLnuKuwpZ_6TT-RmUd, job_NHIuuQfFuJY0TUcEQrbIW1ADxn_5.
 상세 로컬 기록: /mnt/c/Users/sm222/koin_user_source_verification_20261107.json.
 가입 퍼널·리텐션·실제 메인 방문·GA4 일자 완전성 등 Gold 공개 게이트는 별도이며,
 이번 비교 결과만으로 Gold/Superset 전체를 검증 완료로 처리하지 않는다.
+
+
+### 운영 Silver 전환 및 Production Gold 잠정 적재 — 2026-11-28
+
+최신 명세 c11f07d 기준으로 운영 원천11/25~27을 QA에서 재계산했다. User 신규가명ID7개와 기존985개의 새 관측정보, Event30,122건을 검증 후 하나의 트랜잭션으로 반영했다. 최종 silver__users58,269행·silver_events_v2 22,412,236행. 커밋 후 전체 내용 차이0, 기존 최초관측일/알려진대표ID/원문·보류행·범위밖867개 날짜파티션 보존. 0행NULL메타데이터stub 생성은 별도로 기록했다. 매핑 활성범위는11/25~27만이며 이후 날짜로 자동확대하지 않는다. 레거시 병행 선택정책을 유지하고 운영DAG원래상태로 복원했다. 실제배포는 기존릴리스의9파일백포트이며 이 PR 전체를 새배포한 것과 구분한다.
+
+사용자 요청으로 Production gold의두테이블도 새로생성: mart_kpi_user_daily6,397행/44열, mart_service_metrics_daily92,619행/20열. 기존GitHubGold계산식의입력을운영Silver로지정했다. 후보검사12개0·커밋후내용차이0. 미검증가입리텐션·집계분자NULL, 완료여부false, provisional상태다. 공식공개·Gold자동갱신·대시보드연결은 별도이며 가입원천11/15이후최신성·미확정퍼널·수집완전성은 남아 있다. 실행원문과집계근거는 docs/production_silver_transfer.md 참조.
