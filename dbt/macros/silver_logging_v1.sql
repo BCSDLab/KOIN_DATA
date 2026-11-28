@@ -1,52 +1,86 @@
 {# Notion specification mappings, not deployment evidence. Output schema is unchanged.
    All rule tuples: label, owner, category, service, stage, platforms, source page.
    No date is inferred from the Notion edit date. #}
+{# Generated from pinned GitHub contracts; deployment/coverage is not certified. #}
 {% macro silver_logging_v1_rules() %}
 {% set rules = [
- ('main__main__shop_entry__main_entry__click','DA1','click','shop','entry',['ANDROID','IOS'],'0320221954bc838ba30c816a7787861c'),
- ('shop__main__shop_entry__popular_entry__click','DA2','click','shop','entry',['WEB','ANDROID','IOS'],'aa90221954bc83daafec817ac462f0eb'),
- ('shop__header__shop_entry__header_entry__click','DA1','click','shop','entry',['WEB'],'b180221954bc82f58adf016dde49a068'),
- ('shop__shop_list__shop_detail__entry__click','DA1','click','shop','shop_view',['WEB','ANDROID','IOS'],'8f00221954bc83d0afe881e3ddd2deed'),
- ('shop__shop_detail__contact__phone__click','DA1','click','shop','call',['WEB','ANDROID','IOS'],'2d50221954bc834f8ca9019292dd4741'),
- ('main__main__bus_entry__search_entry__click','DA1','click','bus','entry',['WEB','ANDROID','IOS'],'1c50221954bc821f86e20145c98947fa'),
- ('bus__bus_search__search__departure_confirm__select','DA1','select','bus','set_od',['WEB','ANDROID','IOS'],'e280221954bc8274ad3081acbafe9908'),
- ('bus__bus_search__search__arrival_confirm__select','DA1','select','bus','set_od',['WEB','ANDROID','IOS'],'a790221954bc82b28dee015081c4dfce'),
- ('bus__bus_search__search__click','DA1','click','bus','search',['WEB','ANDROID','IOS'],'7f30221954bc82979db281b71f9b253f'),
- ('main__main__more__click','DA1','click','cafeteria','entry',['WEB','ANDROID'],'4730221954bc829a90e7818e5ed78bd7'),
- ('cafeteria__main__meal__click','DA1','click','cafeteria','entry',['WEB','ANDROID','IOS'],'d400221954bc8338b341011b9a488dac'),
- ('cafeteria__header__cafeteria_entry__header_entry__click','DA1','click','cafeteria','entry',['WEB'],'c420221954bc831497240194ccc6ae54'),
- ('cafeteria__cafeteria__meal_time__select','DA1','select','cafeteria','explore',['WEB','ANDROID','IOS'],'e5f0221954bc821c881e01997734ea21'),
- ('cafeteria__cafeteria__share__kakao__click','DA1','click','cafeteria','share',['ANDROID','IOS'],'6650221954bc8290b31301687986010e'),
- ('timetable__header__timetable_entry__header_entry__click','DA1','click','timetable','entry',['WEB'],'6c90221954bc83d88f4a81ea4fe3e87a'),
- ('timetable__main_category__timetable_entry__category_entry__click','DA1','click','timetable','entry',['ANDROID','IOS'],'e9d0221954bc828aa337812594729789'),
- ('timetable__main_profile__timetable_entry__entry__click','DA2','click','timetable','entry',['WEB','ANDROID','IOS'],'8420221954bc82b587bc81059510b0ca'),
- ('timetable__timetable_edit__search__click','DA1','click','timetable','explore',['WEB'],'a0f0221954bc82868e5b013fc104b70c'),
- ('timetable__timetable__search__curriculum__select','DA1','select','timetable','explore',['WEB'],'bae0221954bc83be93e001fe5751accd'),
- ('timetable__timetable__semester_manage__select','DA1','select','timetable','explore',['WEB'],'8550221954bc82d88ad9017112a13e74'),
- ('timetable__timetable__timetable_export__image_save__click','DA1','click','timetable','save',['WEB','ANDROID','IOS'],'27e0221954bc821da617812bbc62ce44'),
- ('board__main__notice_entry__title_entry__click','DA2','click','board','entry',['WEB'],'aa70221954bc8350b61801d87fe1eb46'),
- ('main__main__notice_entry__navigation_entry__click','DA2','click','board','entry',['ANDROID','IOS'],'ac20221954bc839c82b481e92e072a58'),
- ('board__main_notice__search__entry__click','DA2','click','board','explore',['ANDROID','IOS'],'b6e0221954bc8309be9e811da1679706'),
- ('board__notice_search__search__submit','DA2','submit','board','explore',['ANDROID','IOS'],'af00221954bc832b866501b4e470f143'),
- ('board__main_notice__notice_detail__entry__click','DA2','click','board','read',['WEB','ANDROID','IOS'],'db60221954bc82a7981281691197c64e'),
- ('board__main_notice__notice_detail__popular_post_entry__click','DA2','click','board','read',['WEB'],'76a0221954bc839ab58e01d56b51c40f'),
- ('account__header__sign_up__header_entry__click','DA2','click','account','signup_start',['WEB'],'3630221954bc82c98974813502966a87'),
- ('account__main_category__sign_up__menu_entry__click','DA2','click','account','signup_start',['WEB','ANDROID','IOS'],'0820221954bc834eb41301752196a7d5'),
- ('account__login__sign_up__entry__click','DA2','click','account','signup_start',['WEB','ANDROID','IOS'],'a1e0221954bc82ebbe390176073d8e18'),
- ('account__sign_up_policy__sign_up__terms_agree__click','DA2','click','account','terms_agreement',['WEB','ANDROID','IOS'],'7910221954bc822fbaf881a78dc1919d'),
- ('account__identity_verification__sign_up__code_verify_success__click','DA2','click','account','identity_verification',['WEB','ANDROID','IOS'],'9dd0221954bc83328f3101973bcaff2b'),
- ('account__user_type_selection__sign_up__user_type__click','DA2','click','account',none,['ANDROID','IOS'],'9bd0221954bc833c845a818f39ef8ca0'),
- ('account__user_type_selection__sign_up__user_type__click','DA2','click','account',none,['WEB'],'6400221954bc829089cb01755624814f'),
- ('account__input_user_info__sign_up__confirm__click','DA2','click','account',none,['WEB','ANDROID','IOS'],'4830221954bc8355887e01f988251647'),
- ('main__main__more__click','DA1','click','cafeteria',none,['IOS'],'4730221954bc829a90e7818e5ed78bd7','ios_more_unverified'),
- ('timetable__main_category__timetable_entry__category_entry__click','DA1','click','timetable','entry',['WEB'],'e9d0221954bc828aa337812594729789','mobile_web_category'),
- ('account__main_profile__login__entry__click','DA2','click','account',none,['ANDROID','IOS'],'2660221954bc82719b1b01589fd83c1b'),
- ('account__main_profile__logout__click','DA2','click','account',none,['ANDROID','IOS'],'6d90221954bc83a8839d01823f621620'),
- ('account__password_change__password_change__confirm__click','DA2','click','account',none,['ANDROID','IOS'],'1250221954bc82a5bdb38115ed63b652'),
- ('account__password_change__password_change__confirm__click','DA2','click','account',none,['WEB'],'1150221954bc8217aaee812619b3653f')
+ ('main__main__shop_entry__main_entry__click','DA2','click','shop','entry',['ANDROID'],'a3a0221954bc839dab9e01d137ff675f','any'),
+ ('main__main__shop_entry__main_entry__click','DA2','click','shop','entry',['IOS'],'a3a0221954bc839dab9e01d137ff675f','any'),
+ ('shop__main__shop_entry__popular_entry__click','DA1','click','shop','entry',['WEB'],'b2e0221954bc8234869c0157e41a0f06','any'),
+ ('shop__main__shop_entry__popular_entry__click','DA1','click','shop','entry',['ANDROID'],'b2e0221954bc8234869c0157e41a0f06','any'),
+ ('shop__main__shop_entry__popular_entry__click','DA1','click','shop','entry',['IOS'],'b2e0221954bc8234869c0157e41a0f06','any'),
+ ('shop__header__shop_entry__header_entry__click','DA1','click','shop','entry',['WEB'],'3ca0221954bc837e896d8119e6803aae','any'),
+ ('shop__shop_list__shop_detail__entry__click','DA1','click','shop','shop_view',['WEB'],'75e0221954bc825f89bc01b07bb7c890','any'),
+ ('shop__shop_list__shop_detail__entry__click','DA1','click','shop','shop_view',['ANDROID'],'75e0221954bc825f89bc01b07bb7c890','any'),
+ ('shop__shop_list__shop_detail__entry__click','DA1','click','shop','shop_view',['IOS'],'75e0221954bc825f89bc01b07bb7c890','any'),
+ ('shop__shop_detail__contact__phone__click','DA1','click','shop','call',['WEB'],'d270221954bc821d95768159502d9ad2','any'),
+ ('shop__shop_detail__contact__phone__click','DA1','click','shop','call',['ANDROID'],'d270221954bc821d95768159502d9ad2','any'),
+ ('shop__shop_detail__contact__phone__click','DA1','click','shop','call',['IOS'],'d270221954bc821d95768159502d9ad2','any'),
+ ('bus__bus_search__search__departure_confirm__select','DA1','select','bus','set_od',['WEB'],'cec0221954bc828f9ef9818bf3a57ff6','any'),
+ ('bus__bus_search__search__departure_confirm__select','DA1','select','bus','set_od',['ANDROID'],'cec0221954bc828f9ef9818bf3a57ff6','any'),
+ ('bus__bus_search__search__departure_confirm__select','DA1','select','bus','set_od',['IOS'],'cec0221954bc828f9ef9818bf3a57ff6','any'),
+ ('bus__bus_search__search__arrival_confirm__select','DA1','select','bus','set_od',['WEB'],'2480221954bc82d8a689011b4a63d210','any'),
+ ('bus__bus_search__search__arrival_confirm__select','DA1','select','bus','set_od',['ANDROID'],'2480221954bc82d8a689011b4a63d210','any'),
+ ('bus__bus_search__search__arrival_confirm__select','DA1','select','bus','set_od',['IOS'],'2480221954bc82d8a689011b4a63d210','any'),
+ ('bus__bus_search__search__click','DA1','click','bus','search',['WEB'],'ae70221954bc825dae4e013953990e99','any'),
+ ('bus__bus_search__search__click','DA1','click','bus','search',['ANDROID'],'ae70221954bc825dae4e013953990e99','any'),
+ ('bus__bus_search__search__click','DA1','click','bus','search',['IOS'],'ae70221954bc825dae4e013953990e99','any'),
+ ('cafeteria__header__cafeteria_entry__header_entry__click','DA1','click','cafeteria','entry',['WEB'],'f910221954bc8272a94c01214f79c69d','any'),
+ ('cafeteria__cafeteria__meal_time__select','DA1','select','cafeteria','explore',['WEB'],'0e60221954bc82dbbcbf019100dba7ae','any'),
+ ('cafeteria__cafeteria__meal_time__select','DA1','select','cafeteria','explore',['ANDROID'],'0e60221954bc82dbbcbf019100dba7ae','any'),
+ ('cafeteria__cafeteria__meal_time__select','DA1','select','cafeteria','explore',['IOS'],'0e60221954bc82dbbcbf019100dba7ae','any'),
+ ('cafeteria__cafeteria__share__kakao__click','DA1','click','cafeteria','share',['ANDROID'],'3130221954bc825b920801c76d5be32c','any'),
+ ('cafeteria__cafeteria__share__kakao__click','DA1','click','cafeteria','share',['IOS'],'3130221954bc825b920801c76d5be32c','any'),
+ ('timetable__header__timetable_entry__header_entry__click','DA1','click','timetable','entry',['WEB'],'3e20221954bc83d6890b81d1c1bcc92d','any'),
+ ('timetable__main_profile__timetable_entry__entry__click','DA1','click','timetable','entry',['WEB'],'9480221954bc8373976081128db48fe4','any'),
+ ('timetable__main_profile__timetable_entry__entry__click','DA1','click','timetable','entry',['ANDROID'],'9480221954bc8373976081128db48fe4','any'),
+ ('timetable__main_profile__timetable_entry__entry__click','DA1','click','timetable','entry',['IOS'],'9480221954bc8373976081128db48fe4','any'),
+ ('timetable__timetable_edit__search__click','DA1','click','timetable','explore',['WEB'],'f590221954bc8245839d815022d80f1d','any'),
+ ('timetable__timetable__search__curriculum__select','DA1','select','timetable','explore',['WEB'],'50c0221954bc828ab2e501134fa6bb43','any'),
+ ('timetable__timetable__semester_manage__select','DA1','select','timetable','explore',['WEB'],'5240221954bc833283d98127b097a84a','any'),
+ ('timetable__timetable__timetable_export__image_save__click','DA1','click','timetable','save',['WEB'],'f170221954bc82f1ae6c811a499d60fa','any'),
+ ('timetable__timetable__timetable_export__image_save__click','DA1','click','timetable','save',['ANDROID'],'f170221954bc82f1ae6c811a499d60fa','any'),
+ ('timetable__timetable__timetable_export__image_save__click','DA1','click','timetable','save',['IOS'],'f170221954bc82f1ae6c811a499d60fa','any'),
+ ('board__main__notice_entry__title_entry__click','DA2','click','board','entry',['WEB'],'ac00221954bc825189bf81ab024cf2a4','any'),
+ ('main__main__notice_entry__navigation_entry__click','DA2','click','board','entry',['ANDROID'],'8d80221954bc823d8ff78144ad5d2c41','any'),
+ ('main__main__notice_entry__navigation_entry__click','DA2','click','board','entry',['IOS'],'8d80221954bc823d8ff78144ad5d2c41','any'),
+ ('board__main_notice__search__entry__click','DA2','click','board','explore',['ANDROID'],'3ca0221954bc82d695ca012786d7dfde','any'),
+ ('board__main_notice__search__entry__click','DA2','click','board','explore',['IOS'],'3ca0221954bc82d695ca012786d7dfde','any'),
+ ('board__notice_search__search__submit','DA2','submit','board','explore',['ANDROID'],'90a0221954bc826086c001f65f1a9c37','any'),
+ ('board__notice_search__search__submit','DA2','submit','board','explore',['IOS'],'90a0221954bc826086c001f65f1a9c37','any'),
+ ('board__main_notice__notice_detail__entry__click','DA2','click','board','read',['WEB'],'1220221954bc821cbf5a818cf7f633ea','any'),
+ ('board__main_notice__notice_detail__entry__click','DA2','click','board','read',['ANDROID'],'1220221954bc821cbf5a818cf7f633ea','any'),
+ ('board__main_notice__notice_detail__entry__click','DA2','click','board','read',['IOS'],'1220221954bc821cbf5a818cf7f633ea','any'),
+ ('board__main_notice__notice_detail__popular_post_entry__click','DA2','click','board','read',['WEB'],'a360221954bc8326af0781e8a69edc77','any'),
+ ('account__header__sign_up__header_entry__click','DA2','click','account','signup_start',['WEB'],'9ea0221954bc833b95ea01aebe168ff5','any'),
+ ('account__login__sign_up__entry__click','DA2','click','account','signup_start',['WEB'],'bff0221954bc8377bd7981ac7ca001fb','any'),
+ ('account__login__sign_up__entry__click','DA2','click','account','signup_start',['ANDROID'],'bff0221954bc8377bd7981ac7ca001fb','any'),
+ ('account__login__sign_up__entry__click','DA2','click','account','signup_start',['IOS'],'bff0221954bc8377bd7981ac7ca001fb','any'),
+ ('account__sign_up_policy__sign_up__terms_agree__click','DA2','click','account','terms_agreement',['WEB'],'ab10221954bc83a8a54681a1048ec806','any'),
+ ('account__sign_up_policy__sign_up__terms_agree__click','DA2','click','account','terms_agreement',['ANDROID'],'ab10221954bc83a8a54681a1048ec806','any'),
+ ('account__sign_up_policy__sign_up__terms_agree__click','DA2','click','account','terms_agreement',['IOS'],'ab10221954bc83a8a54681a1048ec806','any'),
+ ('account__identity_verification__sign_up__code_verify_success__click','DA2','click','account','identity_verification',['WEB'],'4ed0221954bc83d0aaf20139e6be5bfb','any'),
+ ('account__identity_verification__sign_up__code_verify_success__click','DA2','click','account','identity_verification',['ANDROID'],'4ed0221954bc83d0aaf20139e6be5bfb','any'),
+ ('account__identity_verification__sign_up__code_verify_success__click','DA2','click','account','identity_verification',['IOS'],'4ed0221954bc83d0aaf20139e6be5bfb','any'),
+ ('account__user_type_selection__sign_up__user_type__click','DA2','click','account',none,['ANDROID'],'44f0221954bc83179e8d81550cbcdc6d','any'),
+ ('account__user_type_selection__sign_up__user_type__click','DA2','click','account',none,['IOS'],'44f0221954bc83179e8d81550cbcdc6d','any'),
+ ('account__user_type_selection__sign_up__user_type__click','DA2','click','account',none,['WEB'],'04d0221954bc8209947b811c1331c49e','any'),
+ ('account__input_user_info__sign_up__confirm__click','DA2','click','account',none,['WEB'],'4d00221954bc833d8007011f8d4764c1','any'),
+ ('account__input_user_info__sign_up__confirm__click','DA2','click','account',none,['ANDROID'],'4d00221954bc833d8007011f8d4764c1','any'),
+ ('account__input_user_info__sign_up__confirm__click','DA2','click','account',none,['IOS'],'4d00221954bc833d8007011f8d4764c1','any'),
+ ('account__main_profile__login__entry__click','DA2','click','account',none,['ANDROID'],'eeb0221954bc8211937181c4678c723b','any'),
+ ('account__main_profile__login__entry__click','DA2','click','account',none,['IOS'],'eeb0221954bc8211937181c4678c723b','any'),
+ ('account__main_profile__logout__click','DA2','click','account',none,['ANDROID'],'8380221954bc839b835b819e6eecff8d','any'),
+ ('account__main_profile__logout__click','DA2','click','account',none,['IOS'],'8380221954bc839b835b819e6eecff8d','any'),
+ ('account__password_change__password_change__confirm__click','DA2','click','account',none,['ANDROID'],'3b20221954bc8260a12f81cfd390cfc0','any'),
+ ('account__password_change__password_change__confirm__click','DA2','click','account',none,['IOS'],'3b20221954bc8260a12f81cfd390cfc0','any'),
+ ('account__password_change__password_change__confirm__click','DA2','click','account',none,['WEB'],'7240221954bc8230bb0201a5392a6dd8','any')
 ] %}
 {{ return(rules) }}
 {% endmacro %}
+
+
+
 
 {% macro silver_logging_v1_frozen_labels() %}
 {# Preserve the existing results, not a new interpretation of frozen events. #}
@@ -105,12 +139,12 @@ service_rules as (
    coalesce(funnel_stage='entry',false) as entry_flag
  from rule_contracts
  union all
- select r.event_label,r.event_name,r.event_category,r.platform,r.service_name,'any',r.entry_flag
+ select r.event_label,r.event_name,r.event_category,r.platform,r.service_name,r.route_policy,r.entry_flag
  from unnest(array<struct<event_label string,event_name string,event_category string,
-   service_name string,platform string,entry_flag bool,source_page string>>[
+   service_name string,platform string,entry_flag bool,source_page string,route_policy string>>[
  {% for r in silver_logging_v1_service_catalog() %}
  struct('{{ r[0] }}','{{ r[1] }}','{{ r[2] }}','{{ r[3] }}','{{ r[4] }}',
-   {{ 'true' if r[5] else 'false' }},'{{ r[6] }}'){% if not loop.last %},{% endif %}
+   {{ 'true' if r[5] else 'false' }},'{{ r[6] }}','{{ r[7] if r|length>7 else 'any' }}'){% if not loop.last %},{% endif %}
  {% endfor %}
  ]) r
 ),
@@ -134,19 +168,20 @@ legacy_labels as (
  {% endfor %}
  ])
 ),
+comparison_labels as (
+ select e.*,if(e.platform='ANDROID',regexp_replace(e.event_label,r'_debug$',''),e.event_label) as _silver_v1_label
+ from {{ relation }} e
+),
 eligible as (
  select e.*,exists(select 1 from scopes s where s.platform=e.platform and s.event_name=e.event_name
    and e.event_dt between s.start_dt and s.end_dt)
-   and split(lower(coalesce(e.event_label,'')),'__')[safe_offset(0)]
-     in ('main','account','shop','bus','cafeteria','timetable','board',
-         'banner','callvan','chat','course_practice','department','facility','owner','real_estate','team_recruit')
    and strpos(coalesce(e.event_label,''),'__')>0
-   and e.event_label not in ({% for label in silver_logging_v1_frozen_labels() %}'{{ label }}'{% if not loop.last %},{% endif %}{% endfor %})
+   and e._silver_v1_label not in ({% for label in silver_logging_v1_frozen_labels() %}'{{ label }}'{% if not loop.last %},{% endif %}{% endfor %})
    and not exists(select 1 from legacy_labels l where l.platform=e.platform and l.event_name=e.event_name
      and l.event_label=e.event_label and l.event_category=e.event_category
      and e.event_dt between l.start_dt and l.end_dt)
    as apply_v1
- from {{ relation }} e
+ from comparison_labels e
 ),
 mapped as (
  select e.* replace(
@@ -162,9 +197,9 @@ mapped as (
        {% else %}then error('Silver v1 route contract missing; publication blocked'){% endif %}
      else fr.funnel_stage end as funnel_stage),sr.entry_flag as new_entry_flag
  from eligible e
- left join service_rules sr on e.apply_v1 and e.event_label=sr.event_label
+ left join service_rules sr on e.apply_v1 and e._silver_v1_label=sr.event_label
    and e.event_name=sr.event_name and e.event_category=sr.event_category and e.platform=sr.platform
- left join funnel_rules fr on e.apply_v1 and e.event_label=fr.event_label
+ left join funnel_rules fr on e.apply_v1 and e._silver_v1_label=fr.event_label
    and e.event_name=fr.event_name and e.event_category=fr.event_category and e.platform=fr.platform
    and (fr.route_policy!='mobile_web_category' or
      regexp_contains(e.page_location,r'^https?://[^/]+/category(?:[/?#]|$)'))
@@ -177,7 +212,7 @@ ordered as (
    end else m.step_order end as step_order)
  from mapped m
 )
-select o.* except(apply_v1,new_entry_flag) replace(
+select o.* except(apply_v1,new_entry_flag,_silver_v1_label) replace(
  if(o.apply_v1,coalesce(o.new_entry_flag,false),o.is_entry_event) as is_entry_event,
  if(o.apply_v1,coalesce(o.funnel_stage in ('call','search','share','save','read'),false),o.is_core_action) as is_core_action,
  if(o.apply_v1,'service',o.stage_scope) as stage_scope,

@@ -1,0 +1,127 @@
+{
+  "spec_revision": "30ed836134b76d8f7a4f015f86b28557b99a5daf",
+  "current_labels": 464,
+  "mapped_labels": 450,
+  "mapped_platform_contracts": 1025,
+  "preserved_frozen_labels": [
+    "cafeteria__dining__abtest__exposure",
+    "cafeteria__dining__soldout__exit",
+    "cafeteria__dining__soldout__photo",
+    "cafeteria__dining__soldout__select",
+    "cafeteria__dining__soldout__start",
+    "cafeteria__dining__soldout__submit"
+  ],
+  "funnel_policy_rows": 71,
+  "service_only_rows": 954,
+  "pending_labels": [
+    "board__main__keyword_manage__banner_entry",
+    "board__main__notice__more_click",
+    "board__main__popular_notice__click",
+    "board__notice_keyword_manage__keyword__save",
+    "board__notice_list__keyword_manage__add_entry",
+    "board__notice_search__search_query__save",
+    "callvan__callvan_notification__notification_list__delete__click",
+    "main__forced_update__app_update__exit"
+  ],
+  "retired_preparation_rows": [
+    {
+      "label": "main__main__bus_entry__search_entry__click",
+      "platform": "WEB",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "main__main__bus_entry__search_entry__click",
+      "platform": "ANDROID",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "main__main__bus_entry__search_entry__click",
+      "platform": "IOS",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "main__main__more__click",
+      "platform": "WEB",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "main__main__more__click",
+      "platform": "ANDROID",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "cafeteria__main__meal__click",
+      "platform": "WEB",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "cafeteria__main__meal__click",
+      "platform": "ANDROID",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "cafeteria__main__meal__click",
+      "platform": "IOS",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "timetable__main_category__timetable_entry__category_entry__click",
+      "platform": "ANDROID",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "timetable__main_category__timetable_entry__category_entry__click",
+      "platform": "IOS",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "account__main_category__sign_up__menu_entry__click",
+      "platform": "WEB",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "account__main_category__sign_up__menu_entry__click",
+      "platform": "ANDROID",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "account__main_category__sign_up__menu_entry__click",
+      "platform": "IOS",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "main__main__more__click",
+      "platform": "IOS",
+      "reason": "no identical current label/category/platform"
+    },
+    {
+      "label": "timetable__main_category__timetable_entry__category_entry__click",
+      "platform": "WEB",
+      "reason": "no identical current label/category/platform"
+    }
+  ],
+  "entry_additions": [
+    "board__main_category__category_navigation__lost_item_entry__click",
+    "bus__main__bus_entry__search_entry__click",
+    "bus__main_category__category_navigation__search_entry__click",
+    "bus__main_category__category_navigation__timetable_entry__click",
+    "cafeteria__main_category__category_navigation__cafeteria_entry__click",
+    "callvan__main_category__category_navigation__callvan_entry__click",
+    "chat__main_category__category_navigation__chat_entry__click",
+    "club__footer__club_entry__footer_entry__click",
+    "club__header__club_entry__header_entry__click",
+    "department__main_category__category_navigation__department_entry__click",
+    "facility__main_category__category_navigation__facility_entry__click",
+    "main__main__meal__click",
+    "owner__main_category__category_navigation__owner_entry__click",
+    "real_estate__main_category__category_navigation__real_estate_entry__click",
+    "shop__main_category__category_navigation__shop_entry__click",
+    "team_recruit__main_category__category_navigation__team_recruit_entry__click",
+    "ticket__main__bus_entry__ticket_entry__click",
+    "timetable__main__timetable_entry__title_entry__click",
+    "timetable__main__timetable_entry__widget_entry__click",
+    "timetable__main_category__category_navigation__timetable_entry__click"
+  ],
+  "main_visit_inferred": false,
+  "new_core_inferred": false
+}

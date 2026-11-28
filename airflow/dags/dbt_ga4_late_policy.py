@@ -8,6 +8,17 @@ import re
 STAGE="koin-stage-438512"
 STATE_KEY="koin_stage_ga4_late_v1"
 
+def query_budget(conf,env):
+    value=conf.get('maximum_bytes_billed')
+    if value is None:
+        raw=env.get('KOIN_DATA_STAGE_MAX_BYTES_BILLED','1073741824')
+        if not isinstance(raw,str) or not re.fullmatch(r'[0-9]+',raw):
+            raise ValueError('Positive Stage query byte limit required')
+        value=int(raw)
+    if type(value) is not int or value<=0:
+        raise ValueError('Positive Stage query byte limit required')
+    return value
+
 def parse_day(value):
     if not isinstance(value,str) or not re.fullmatch(r"\d{8}",value):
         raise ValueError("YYYYMMDD required")
@@ -41,7 +52,8 @@ def make_plan(start,today,tables,state,signature,limit=4):
         d=first+dt.timedelta(days=offset)
         key=d.strftime("%Y%m%d")
         prev=(d-dt.timedelta(days=1)).strftime("%Y%m%d")
-        absent=[x for x in (prev,key) if x not in tables]
+        absent=[x for x in (prev,key) if x not in tables
+                or type(tables[x].get('rows')) is not int or tables[x]['rows']<=0]
         if absent:
             pending.append({"date":key,"missing_daily":absent})
             continue
@@ -70,8 +82,11 @@ def check_select(sql,contract,*,mapping_enabled=False):
     return sql
 
 def equal(a,b):
-    return (f"NOT EXISTS(SELECT * FROM (SELECT * FROM {a} EXCEPT DISTINCT SELECT * FROM {b})) "
-            f"AND NOT EXISTS(SELECT * FROM (SELECT * FROM {b} EXCEPT DISTINCT SELECT * FROM {a}))")
+    # Compare the full multiset: EXCEPT DISTINCT on raw rows loses multiplicity.
+    def counts(table):
+        return f"SELECT TO_JSON_STRING(t) AS row_payload,COUNT(*) AS copies FROM {table} t GROUP BY 1"
+    return (f"NOT EXISTS(SELECT * FROM ({counts(a)}) EXCEPT DISTINCT SELECT * FROM ({counts(b)})) "
+            f"AND NOT EXISTS(SELECT * FROM ({counts(b)}) EXCEPT DISTINCT SELECT * FROM ({counts(a)}))")
 
 def build_script(user,event,day,user_cols,event_cols,verify_only=False):
     d=str(parse_day(day))

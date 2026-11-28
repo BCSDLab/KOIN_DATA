@@ -8,9 +8,9 @@ with {{ gold_fixture_ctes() }},
 -- Independently selected source-spec boundary cases, not inferred from token suffixes.
 cases as (
  select * from unnest(array<struct<label string,owner string,platform string,category string,service string,entry_flag bool>>[
- ('main__main__bus_entry__timetable_entry__click','DA1','ANDROID','click','bus',true),
- ('main__main__bus_entry__ticket_entry__click','DA1','IOS','click','bus',true),
- ('main__main__corner__select','DA1','WEB','select','cafeteria',false),
+ ('main__main__bus_entry__timetable_entry__click','DA2','ANDROID','click','bus',true),
+ ('ticket__main__bus_entry__ticket_entry__click','DA1','IOS','click','bus',true),
+ ('main__main__corner__select','DA2','WEB','select','cafeteria',false),
  ('cafeteria__cafeteria__photo_view__open__click','DA1','ANDROID','click','cafeteria',false),
  ('bus__bus_timetable__shuttle_route__entry__click','DA1','IOS','click','bus',false),
  ('main__main__navigation__main_entry__click','DA2','WEB','click','main',false),

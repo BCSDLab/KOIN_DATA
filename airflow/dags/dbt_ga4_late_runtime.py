@@ -9,7 +9,7 @@ import subprocess
 import uuid
 from zoneinfo import ZoneInfo
 
-from dbt_ga4_late_policy import STAGE,STATE_KEY,check_env,digest,parse_day,make_plan,check_select,build_script
+from dbt_ga4_late_policy import STAGE,STATE_KEY,check_env,digest,parse_day,make_plan,check_select,build_script,query_budget
 
 from dbt_ga4_mapping_contract import mapping_contract, mapping_fingerprint, pending_compatible, validate_mapping_snapshot
 
@@ -29,7 +29,7 @@ def stage_sources_ready(start_date,end_date,**_):
     query=("SELECT table_id,row_count FROM `"+source+".__TABLES__` "
            "WHERE table_id IN UNNEST(@tables)")
     client=bigquery.Client(project=STAGE,location=LOCATION)
-    config=bigquery.QueryJobConfig(query_parameters=[
+    config=bigquery.QueryJobConfig(maximum_bytes_billed=query_budget({},os.environ),query_parameters=[
         bigquery.ArrayQueryParameter("tables","STRING",["events_"+d for d in dates])])
     found={r.table_id:r.row_count for r in client.query(query,location=LOCATION,job_config=config).result()}
     return all(found.get("events_"+d,0)>0 for d in dates)
@@ -53,6 +53,7 @@ def run_late_arrivals(**context):
     mapping=mapping_contract()
     fingerprint=mapping_fingerprint(mapping)
     conf=(context["dag_run"].conf or {})
+    maximum_bytes_billed=query_budget(conf,os.environ)
     state=Variable.get(STATE_KEY,default={},deserialize_json=True)
     if conf.get("execute_stage") is not True and state.get("enabled") is not True:
         raise ValueError("First manual Stage run requires execute_stage=true")
@@ -80,7 +81,8 @@ def run_late_arrivals(**context):
         sql=("SELECT table_id,row_count,creation_time,last_modified_time FROM `"+src+".__TABLES__` "
              "WHERE REGEXP_CONTAINS(table_id,r'^events_[0-9]{8}$')")
         return {r.table_id[-8:]:{"rows":r.row_count,"created":r.creation_time,"modified":r.last_modified_time}
-                for r in client.query(sql,location=LOCATION).result()}
+                for r in client.query(sql,location=LOCATION,job_config=bigquery.QueryJobConfig(
+                    maximum_bytes_billed=maximum_bytes_billed)).result()}
 
     def desired(date,tables):
         return make_plan(date,(parse_day(date)+dt.timedelta(days=1)).strftime("%Y%m%d"),
@@ -101,7 +103,8 @@ def run_late_arrivals(**context):
             try:
                 job=client.query(sql,job_id=pending["job_id"],location=LOCATION,
                     job_retry=None,job_config=bigquery.QueryJobConfig(
-                        use_legacy_sql=False,labels={"scope":"stage-only","task":"ga4-late-arrivals"}))
+                        use_legacy_sql=False,maximum_bytes_billed=maximum_bytes_billed,
+                        labels={"scope":"stage-only","task":"ga4-late-arrivals"}))
             except Conflict:
                 job=client.get_job(pending["job_id"],location=LOCATION)
         # Error or timeout preserves pending. Never blindly submit a new Job ID.
@@ -164,6 +167,8 @@ def run_late_arrivals(**context):
             # Dry-run schema validation before any write, matching on_schema_change=fail.
             dry=client.query(sql,location=LOCATION,
                 job_config=bigquery.QueryJobConfig(dry_run=True,use_query_cache=False))
+            if dry.total_bytes_processed is None or dry.total_bytes_processed>maximum_bytes_billed:
+                raise ValueError("Stage candidate exceeds configured byte limit: "+name)
             actual=client.get_table(STAGE+".silver."+name)
             if [(f.name,f.field_type) for f in dry.schema]!=[(f.name,f.field_type) for f in actual.schema]:
                 raise ValueError("Compiled schema changed: "+name)

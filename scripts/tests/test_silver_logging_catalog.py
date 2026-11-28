@@ -13,36 +13,40 @@ def tuples(path):
     return ast.literal_eval(literal.replace('none', 'None').replace('true', 'True').replace('false', 'False'))
 
 
+FROZEN={'cafeteria__dining__abtest__exposure', 'cafeteria__dining__soldout__start', 'cafeteria__dining__soldout__submit', 'cafeteria__dining__soldout__photo', 'cafeteria__dining__soldout__select', 'cafeteria__cafeteria__soldout_submit', 'cafeteria__dining__soldout__exit'}
+
 class NewLoggingCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rows = tuples(ROOT/'dbt/macros/silver_logging_v1_catalog.sql')
         cls.original = tuples(ROOT/'dbt/macros/silver_logging_v1.sql')
-        cls.evidence = json.loads((ROOT/'docs/silver_logging_v1_catalog_20261107.json').read_text(encoding='utf-8'))
+        cls.evidence = json.loads((ROOT/'contracts/logging_spec_snapshot.json').read_text(encoding='utf-8'))
 
     def test_exact_contract_keys_are_unique(self):
         keys = [(r[0],r[1],r[2],r[4]) for r in self.rows]
         self.assertEqual(len(keys),len(set(keys)))
 
     def test_existing_platform_and_funnel_contracts_not_overridden(self):
-        original_labels = {r[0] for r in self.original}
-        self.assertFalse(original_labels & {r[0] for r in self.rows})
+        original_keys = {(r[0],r[1],r[2],p) for r in self.original for p in r[5]}
+        self.assertFalse(original_keys & {(r[0],r[1],r[2],r[4]) for r in self.rows})
 
     def test_catalog_matches_reviewed_source_contracts(self):
-        expected = {tuple(r[k] for k in ('label','owner','category','service','platform','entry','id'))
-                    for r in self.evidence['contracts']}
-        self.assertEqual(set(self.rows),expected)
+        expected={(r['label'],r['names'][0],r['categories'][0],p)
+                  for r in self.evidence['contracts'] if r['status']=='current' and r['label'] not in FROZEN for p in r['platforms']}
+        actual={(r[0],r[1],r[2],r[4]) for r in self.rows}
+        actual|={(r[0],r[1],r[2],p) for r in self.original for p in r[5]}
+        self.assertEqual(actual,expected)
         for r in self.evidence['contracts']:
-            self.assertIn('https://app.notion.com/p/'+r['id'],r['sources'])
+            self.assertTrue(r['url'].startswith('https://github.com/'))
 
     def test_retained_frozen_labels_and_retired_services_are_absent(self):
         for r in self.rows:
-            self.assertNotIn(r[0].split('__')[0],{'club','grad_calc'})
+            self.assertNotIn(r[0].split('__')[0],{'grad_calc'})
             self.assertNotIn('soldout',r[0])
             self.assertNotIn('abtest',r[0])
 
     def test_names_category_platform_and_provenance(self):
-        for label,owner,category,service,platform,entry,page in self.rows:
+        for label,owner,category,service,platform,entry,page,route in self.rows:
             self.assertIn(len(label.split('__')),(4,5))
             self.assertEqual(label.split('__')[-1],category)
             self.assertIn(owner,('DA1','DA2'))
@@ -58,9 +62,9 @@ class NewLoggingCatalogTests(unittest.TestCase):
     def test_bus_other_routes_are_not_search_funnel(self):
         rows = [r for r in self.rows if r[0] in {
             'main__main__bus_entry__timetable_entry__click',
-            'main__main__bus_entry__ticket_entry__click'}]
+            'ticket__main__bus_entry__ticket_entry__click'}]
         self.assertTrue(rows)
-        self.assertTrue(all(len(r)==7 and r[3]=='bus' and r[5] is True for r in rows))
+        self.assertTrue(all(len(r)==8 and r[3]=='bus' and r[5] is True for r in rows))
 
 
 if __name__ == '__main__':

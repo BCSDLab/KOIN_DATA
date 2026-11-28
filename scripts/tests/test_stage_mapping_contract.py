@@ -114,7 +114,7 @@ class MappingTests(unittest.TestCase):
                     def get_job(self,job_id,**kw):job_ids.append(job_id);return job
                     def query(self,sql,**kw):submissions.append(sql);return types.SimpleNamespace(result=lambda:[])
                 modules={"airflow.sdk":types.SimpleNamespace(Variable=Variable),
-                         "google.cloud":types.SimpleNamespace(bigquery=types.SimpleNamespace(Client=Client)),
+                         "google.cloud":types.SimpleNamespace(bigquery=types.SimpleNamespace(Client=Client,QueryJobConfig=lambda **kw:kw)),
                          "google.api_core.exceptions":types.SimpleNamespace(NotFound=type("NotFound",(Exception,),{}),Conflict=type("Conflict",(Exception,),{}))}
                 real=Path
                 def mapped(value):

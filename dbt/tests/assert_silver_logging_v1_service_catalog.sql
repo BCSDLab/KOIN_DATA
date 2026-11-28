@@ -7,10 +7,10 @@
 with {{ gold_fixture_ctes() }},
 catalog as (
  select c.*,n from unnest(array<struct<label string,owner string,category string,
- service string,platform string,entry_flag bool,source_page string>>[
+ service string,platform string,entry_flag bool,source_page string,route string>>[
  {% for r in silver_logging_v1_service_catalog() %}
  struct('{{ r[0] }}','{{ r[1] }}','{{ r[2] }}','{{ r[3] }}','{{ r[4] }}',
- {{ 'true' if r[5] else 'false' }},'{{ r[6] }}'){% if not loop.last %},{% endif %}
+ {{ 'true' if r[5] else 'false' }},'{{ r[6] }}','{{ r[7] }}'){% if not loop.last %},{% endif %}
  {% endfor %}]) c with offset n
 ),
 inputs as (
@@ -19,7 +19,7 @@ inputs as (
  'unmapped' as service_name,cast(null as string) as funnel_stage,
  cast(null as int64) as service_step_order,false as is_entry_event,false as is_core_action),
  cast(null as int64) as step_order,'service' as stage_scope,
- cast(null as string) as page_location,c.n as contract_n
+ if(c.route='mobile_web_category','https://stage.koreatech.in/category',cast(null as string)) as page_location,c.n as contract_n
  from fixture_events e cross join catalog c where e.event_id='e1'
 ),
 mapped as ({{ silver_logging_v1_classify('inputs',scopes) }}),
@@ -51,5 +51,5 @@ select 'invalid_contract' from catalog where source_page is null
  or not regexp_contains(source_page,r'^[0-9a-f]{32}$')
  or split(label,'__')[safe_offset(array_length(split(label,'__'))-1)]!=category
  or label in ({% for label in silver_logging_v1_frozen_labels() %}'{{ label }}'{% if not loop.last %},{% endif %}{% endfor %})
- or starts_with(label,'club__') or starts_with(label,'grad_calc__')
+ or starts_with(label,'grad_calc__')
 {% endif %}
