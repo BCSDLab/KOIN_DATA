@@ -46,8 +46,8 @@ class SilverLoggingTests(unittest.TestCase):
         actual={(r[0],r[1],r[2],p):(r[3],r[4],r[7] if len(r)>7 else 'any')
                 for r in rules for p in r[5]}
         oracle={(r[0],r[1],r[2],r[3]):(r[4],r[5],r[9]) for r in expected}
-        self.assertEqual(len(expected),86)
-        self.assertEqual(len(actual),86)
+        self.assertEqual(len(expected),71)
+        self.assertEqual(len(actual),71)
         self.assertEqual(actual,oracle)
 
     def test_rule_keys_unique_and_sources_present(self):

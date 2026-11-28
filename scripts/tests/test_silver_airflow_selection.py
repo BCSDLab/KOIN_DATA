@@ -7,12 +7,15 @@ from datetime import datetime, timedelta, timezone
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
+import sys
 import unittest
 from unittest.mock import patch
 
 from jinja2 import Environment, StrictUndefined
 
 DAGS = Path(__file__).resolve().parents[2] / "airflow/dags"
+sys.path.insert(0,str(DAGS))
+from dbt_ga4_mapping_contract import validate_mapping_snapshot, mapping_vars
 _spec=spec_from_file_location('silver_selection_policy',DAGS/'dbt_ga4_silver_selection.py')
 _policy=module_from_spec(_spec)
 _spec.loader.exec_module(_policy)
@@ -36,6 +39,9 @@ def load_function(file, name, namespace):
     exec(compile(ast.Module(body=[node], type_ignores=[]), str(DAGS / file), "exec"), namespace)
     return namespace[name]
 
+
+# Keep DAG helpers out of dbt plugin discovery after imports.
+sys.path[:] = [p for p in sys.path if p != str(Path(__file__).resolve().parents[2]/"airflow/dags")]
 
 class SilverAirflowSelectionTests(unittest.TestCase):
     def test_default_and_existing_bootstrap_selection_are_preserved(self):
@@ -75,7 +81,7 @@ class SilverAirflowSelectionTests(unittest.TestCase):
                 validate_stage_silver_environment(dict(stage_env(),KOIN_DATA_SILVER_SOURCE_CONTRACT=value))
 
     def test_both_dags_use_same_single_slot_pool(self):
-        namespace={'silver_execution_options':_policy.silver_execution_options,
+        namespace={'mapping_vars':mapping_vars,'silver_execution_options':_policy.silver_execution_options,
                    'create_date_vars':lambda _: {},'DAILY_LOOKBACK_DAYS':3}
         with patch.dict('os.environ',stage_env(),clear=True):
             for file in ['dbt_ga4_daily.py','dbt_ga4_monthly.py']:
@@ -132,6 +138,7 @@ class SilverAirflowSelectionTests(unittest.TestCase):
         planned=[]
         fn=load_function("dbt_ga4_monthly.py", "prepare_validated_monthly_window", {
             "validate_silver_environment":validate_stage_silver_environment,
+            "validate_mapping_snapshot":validate_mapping_snapshot,
             "prepare_monthly_window":lambda **ctx:planned.append(ctx) or {"ok":True}})
         with patch.dict("os.environ",stage_env(),clear=True):
             self.assertEqual(fn(stage_v2_required=True), {"ok":True})
@@ -143,6 +150,7 @@ class SilverAirflowSelectionTests(unittest.TestCase):
     def test_daily_runtime_guard_rejects_environment_change(self):
         fn=load_function("dbt_ga4_common.py", "validate_conf_dates", {
             "validate_silver_environment":validate_stage_silver_environment,
+            "validate_mapping_snapshot":validate_mapping_snapshot,
             "DATE_PATTERN":re.compile(r"^\d{8}$"), "Any":object})
         with patch.dict("os.environ",stage_env(),clear=True):
             fn(stage_v2_required=True)

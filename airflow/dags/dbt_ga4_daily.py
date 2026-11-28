@@ -12,6 +12,7 @@ from datetime import timedelta
 
 import pendulum
 from cosmos import DbtDag
+from dbt_ga4_mapping_contract import mapping_vars
 from dbt_ga4_common import (
     SCHEDULE_TIMEZONE,
     create_cron_schedule,
@@ -34,7 +35,7 @@ dbt_ga4_daily = DbtDag(
     profile_config=create_profile_config(),
     execution_config=create_execution_config(),
     render_config=create_render_config("airflow_daily"),
-    operator_args={"vars": create_date_vars(DAILY_LOOKBACK_DAYS), **silver_execution_options()},
+    operator_args={"vars": {**mapping_vars(), **create_date_vars(DAILY_LOOKBACK_DAYS)}, **silver_execution_options()},
     # 전날 데이터를 KST 오전에 처리한다. GA4 확정 export가 도착할 시간을 준다.
     schedule=create_cron_schedule("0 9 * * *"),
     start_date=pendulum.datetime(2026, 7, 25, tz=SCHEDULE_TIMEZONE),
@@ -54,5 +55,18 @@ _dbt_root_tasks = list(dbt_ga4_daily.roots)
 
 with dbt_ga4_daily:
     validate_dates = create_date_validation_task()
+    # Stage only: 09시 성공이 전날 원천 도착을 의미하지 않는다.
+    from dbt_ga4_silver_selection import v2_only_enabled
+    if v2_only_enabled():
+        from airflow.providers.standard.sensors.python import PythonSensor
+        from dbt_ga4_late_runtime import stage_sources_ready
+        stage_sources = PythonSensor(
+            task_id="wait_for_stage_daily_sources",
+            python_callable=stage_sources_ready,
+            op_kwargs=create_date_vars(DAILY_LOOKBACK_DAYS),
+            mode="reschedule",poke_interval=900,timeout=18*60*60,
+            pool="default_pool",
+        )
+        stage_sources >> validate_dates
     for _root in _dbt_root_tasks:
         validate_dates >> _root

@@ -12,6 +12,8 @@ from cosmos import ExecutionConfig, ProfileConfig, ProjectConfig, RenderConfig
 from cosmos.constants import InvocationMode, TestBehavior
 from dbt_ga4_silver_selection import silver_selection, silver_execution_options, validate_silver_environment, v2_execution_enabled
 
+from dbt_ga4_mapping_contract import mapping_vars, mapping_contract, mapping_fingerprint, validate_mapping_snapshot
+
 DATE_PATTERN = re.compile(r"^\d{8}$")
 
 DBT_PROJECT_DIR = "/opt/airflow/dbt"
@@ -37,6 +39,7 @@ def create_project_config() -> ProjectConfig:
         dbt_project_path=DBT_PROJECT_DIR,
         # packages.yml이 없고 컨테이너에 git도 없으므로 dbt deps를 건너뛴다.
         install_dbt_deps=False,
+        dbt_vars=mapping_vars(),
     )
 
 
@@ -103,9 +106,10 @@ def create_date_vars(lookback_days: int) -> dict[str, str]:
     }
 
 
-def validate_conf_dates(dag_run: Any = None, stage_v2_required: bool = False, **_: Any) -> None:
+def validate_conf_dates(dag_run: Any = None, stage_v2_required: bool = False, mapping_snapshot: str | None = None, **_: Any) -> None:
     """수동 실행 날짜를 dbt에 전달하기 전에 형식과 순서를 검증한다."""
     validate_silver_environment(require_v2=stage_v2_required)
+    validate_mapping_snapshot(mapping_snapshot)
     conf = (dag_run.conf if dag_run else None) or {}
     start_date, end_date = conf.get("start_date"), conf.get("end_date")
 
@@ -135,5 +139,6 @@ def create_date_validation_task() -> PythonOperator:
     return PythonOperator(
         task_id="validate_dates",
         python_callable=validate_conf_dates,
-        op_kwargs={"stage_v2_required": v2_execution_enabled()},
+        op_kwargs={"stage_v2_required": v2_execution_enabled(),
+                   "mapping_snapshot": mapping_fingerprint(mapping_contract())},
     )
