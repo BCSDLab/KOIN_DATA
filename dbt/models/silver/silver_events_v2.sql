@@ -1019,7 +1019,11 @@ classified as (
 {% if var('silver_logging_v1_enabled', false) is sameas true %}
 -- Stage opt-in only: preserve legacy classification and exact frozen labels.
 select * from (
+{% if var('silver_logging_v1_selective', false) is sameas true %}
+{{ silver_logging_v1_selective_classify('classified') }}
+{% else %}
 {{ silver_logging_v1_classify('classified') }}
+{% endif %}
 )
 {% else %}
 select *

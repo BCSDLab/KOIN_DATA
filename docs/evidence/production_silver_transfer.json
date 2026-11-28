@@ -1,0 +1,197 @@
+{
+  "spec_revision": "c11f07d9b89ed4fa465dcc704b11c6baa19f4037",
+  "base_code_revision": "e535f0aeb454b7235eee3bf8f1f2dcdef32f8632",
+  "operation": "User-authorized bounded Production Silver transfer",
+  "dates": [
+    "2026-11-25",
+    "2026-11-27"
+  ],
+  "before": {
+    "events": 22382114,
+    "users": 58262
+  },
+  "after": {
+    "events": 22412236,
+    "users": 58269
+  },
+  "new_events_by_day": {
+    "2026-11-25": 14,
+    "2026-11-26": 202,
+    "2026-11-27": 29906
+  },
+  "eligible_contract_events": 32125,
+  "existing_classifications_changed": 22606,
+  "new_pseudo_ids": 7,
+  "existing_users_with_new_observations": 985,
+  "checks": [
+    {
+      "check_name": "removed_existing_events",
+      "failures": 0
+    },
+    {
+      "check_name": "outside_scope_events",
+      "failures": 0
+    },
+    {
+      "check_name": "rebuilt_candidate_count_diff",
+      "failures": 0
+    },
+    {
+      "check_name": "event_before_first_seen",
+      "failures": 0
+    },
+    {
+      "check_name": "required_key_missing",
+      "failures": 0
+    },
+    {
+      "check_name": "key_duplicates",
+      "failures": 0
+    },
+    {
+      "check_name": "mapping_differences",
+      "failures": 0
+    },
+    {
+      "check_name": "existing_raw_changed",
+      "failures": 0
+    },
+    {
+      "check_name": "held_changes",
+      "failures": 0
+    },
+    {
+      "check_name": "raw_changes",
+      "failures": 0
+    },
+    {
+      "check_name": "user_key_duplicates",
+      "failures": 0
+    },
+    {
+      "check_name": "user_required_key_missing",
+      "failures": 0
+    },
+    {
+      "check_name": "existing_user_removed",
+      "failures": 0
+    },
+    {
+      "check_name": "existing_first_seen_changed",
+      "failures": 0
+    },
+    {
+      "check_name": "existing_known_id_changed",
+      "failures": 0
+    },
+    {
+      "check_name": "last_seen_regressed",
+      "failures": 0
+    },
+    {
+      "check_name": "combined_event_user_gap",
+      "failures": 0
+    },
+    {
+      "check_name": "combined_first_seen_missing",
+      "failures": 0
+    },
+    {
+      "check_name": "combined_event_before_first_seen",
+      "failures": 0
+    },
+    {
+      "check_name": "user_source_attributes_mismatch",
+      "failures": 0
+    }
+  ],
+  "runtime_sql_differences": 0,
+  "committed_contents_differences": 0,
+  "outside_dated_partitions_unchanged": 867,
+  "empty_null_partition_metadata_created": true,
+  "empty_null_partition_rows": 0,
+  "other_tables_unchanged": true,
+  "apply_job": "production_silver_transfer_20261128_apply",
+  "verify_job": "production_silver_transfer_20261128_verify",
+  "activation_scope": [
+    "2026-11-25",
+    "2026-11-27"
+  ],
+  "future_scope_automatically_extended": false,
+  "unverified_signup_source_freshness": true,
+  "default_repo_mapping_enabled": false,
+  "actual_runtime_private_mapping_enabled": true,
+  "daily_monthly_paused_state_restored": true,
+  "data_apply_sql_sha256": "993f9156cbc62c54a18372368f53a38248ad993efcdd307c33cea19494a5c863",
+  "qa_billed_bytes": 588251136,
+  "apply_and_verify_billed_bytes": 303038464,
+  "official_gold_publication": false,
+  "downstream_gold_provisional": {
+    "tables": [
+      {
+        "table": "kap-chat.gold.mart_kpi_user_daily",
+        "rows": 6397,
+        "columns": 44
+      },
+      {
+        "table": "kap-chat.gold.mart_service_metrics_daily",
+        "rows": 92619,
+        "columns": 20
+      }
+    ],
+    "checks": [
+      {
+        "check_name": "mixed_batch",
+        "failures": 0
+      },
+      {
+        "check_name": "unverified_funnel_complete",
+        "failures": 0
+      },
+      {
+        "check_name": "user_day_membership",
+        "failures": 0
+      },
+      {
+        "check_name": "unverified_metric_numerator",
+        "failures": 0
+      },
+      {
+        "check_name": "invalid_metric_counts",
+        "failures": 0
+      },
+      {
+        "check_name": "signup_only_activity",
+        "failures": 0
+      },
+      {
+        "check_name": "required_user_keys",
+        "failures": 0
+      },
+      {
+        "check_name": "required_metric_keys",
+        "failures": 0
+      },
+      {
+        "check_name": "unverified_signup_retention",
+        "failures": 0
+      },
+      {
+        "check_name": "user_key_duplicate",
+        "failures": 0
+      },
+      {
+        "check_name": "event_count_diff",
+        "failures": 0
+      },
+      {
+        "check_name": "metric_key_duplicate",
+        "failures": 0
+      }
+    ],
+    "content_differences": 0,
+    "official_publication": false,
+    "source_and_stage_unchanged": true,
+    "billed_bytes": 248512512
+  }
+}

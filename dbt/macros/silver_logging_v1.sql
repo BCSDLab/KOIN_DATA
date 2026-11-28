@@ -92,7 +92,20 @@
 
 {% macro silver_logging_v1_classify(relation,scopes=none,legacy_labels=none,diagnostic_only=false) %}
 {% if target.name != 'dev' or target.database != 'koin-stage-438512' %}
-  {{ exceptions.raise_compiler_error('Silver logging v1 draft is Stage-only') }}
+ {% set approval = var('silver_logging_v1_production_contract', {}) %}
+ {% if target.name != 'prod' or target.database != 'kap-chat'
+    or approval.get('approved') is not sameas true
+    or approval.get('project') != 'kap-chat'
+    or approval.get('mode') != 'exact_current_contracts'
+    or approval.get('hold_policy') != 'preserve_and_report'
+    or approval.get('spec_revision') != var('silver_logging_v1_spec_revision', '')
+    or not modules.re.fullmatch('[a-f0-9]{40}',approval.get('spec_revision',''))
+    or not approval.get('evidence','') %}
+  {{ exceptions.raise_compiler_error('Silver logging v1 is Stage-only without an explicit approved Production contract') }}
+ {% endif %}
+ {% if (scopes if scopes is not none else var('silver_logging_v1_scopes', [])) != approval.get('scopes', []) %}
+  {{ exceptions.raise_compiler_error('Production mapping scopes differ from reviewed contract') }}
+ {% endif %}
 {% endif %}
 {% set scopes = scopes if scopes is not none else var('silver_logging_v1_scopes', []) %}
 {% if not scopes %}

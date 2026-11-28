@@ -108,3 +108,7 @@ with dbt_ga4_monthly:
         _stage_write_ready = stage_sources
     for _root in _dbt_root_tasks:
         _stage_write_ready >> _root
+
+# User MERGE must finish before Event V2 partition replacement.
+if 'silver__users.run' in dbt_ga4_monthly.task_dict and 'silver_events_v2.run' in dbt_ga4_monthly.task_dict:
+    dbt_ga4_monthly.get_task('silver__users.run') >> dbt_ga4_monthly.get_task('silver_events_v2.run')
