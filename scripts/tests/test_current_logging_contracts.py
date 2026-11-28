@@ -32,6 +32,9 @@ def expanded():
  for r in data("silver_logging_v1_catalog.sql"):
   out.append(dict(label=r[0],owner=r[1],category=r[2],service=r[3],platform=r[4],stage=None,entry=r[5],route=r[7]))
  return out
+# Keep DAG helpers out of dbt plugin discovery after imports.
+sys.path[:] = [p for p in sys.path if p != str(pathlib.Path(__file__).resolve().parents[2]/"airflow/dags")]
+
 class CurrentContracts(unittest.TestCase):
  def test_all_resolved_source_keys_match_without_aliases(self):
   source=json.loads((ROOT/"contracts/logging_spec_snapshot.json").read_text())

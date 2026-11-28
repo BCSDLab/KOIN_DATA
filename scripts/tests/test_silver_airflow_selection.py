@@ -40,6 +40,9 @@ def load_function(file, name, namespace):
     return namespace[name]
 
 
+# Keep DAG helpers out of dbt plugin discovery after imports.
+sys.path[:] = [p for p in sys.path if p != str(Path(__file__).resolve().parents[2]/"airflow/dags")]
+
 class SilverAirflowSelectionTests(unittest.TestCase):
     def test_default_and_existing_bootstrap_selection_are_preserved(self):
         self.assertEqual(silver_selection("airflow_daily", {}),

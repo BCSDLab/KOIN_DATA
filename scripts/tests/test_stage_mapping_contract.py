@@ -27,6 +27,9 @@ def enabled_env():
     return e
 
 
+# Keep DAG helpers out of dbt plugin discovery after imports.
+sys.path[:] = [p for p in sys.path if p != str(Path(__file__).resolve().parents[2]/"airflow/dags")]
+
 class MappingTests(unittest.TestCase):
     def test_default_off_and_production_unchanged(self):
         self.assertEqual(mapping_vars(env()),DEFAULT_VARS)
