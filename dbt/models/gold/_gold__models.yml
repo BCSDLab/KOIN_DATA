@@ -180,6 +180,8 @@ models:
         - churn_56d
         - first_seen_range_entry_d1_d7
         - app_weekly_nonreturn
+        - observed_contract_retention_daily
+        - observed_contract_retention_weekly
   - name: metric_dt
     data_type: DATE
     data_tests:

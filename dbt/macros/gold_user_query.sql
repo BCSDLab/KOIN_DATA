@@ -46,7 +46,9 @@ funnel_steps as (
     or (e.service_name=d.service_name and (
       (d.funnel_id='signup' and e.funnel_stage in
         ('signup_start','terms_agreement','identity_verification','form_entry','signup_complete'))
-      or (d.funnel_id!='signup' and e.service_step_order between 1 and 3)))
+      or (d.funnel_id!='signup' and e.service_step_order between 1 and 3))){% if gold_settings(overrides).get('current_funnel_contract_only',false) %}
+  where {{ gold_current_funnel_predicate('e') }}
+{% endif %}
 ),
 funnel_ties as (
   select user_pseudo_id,ga_session_id,funnel_id from funnel_steps

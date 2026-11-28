@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "policy_id": "",
+  "spec_revision": "c11f07d9b89ed4fa465dcc704b11c6baa19f4037",
+  "funnel_version": "github_current_service_entry_v1",
+  "session_inactivity_minutes": null,
+  "late_arrival_hours": null,
+  "evidence_start_dt": null,
+  "complete_through_dt": null,
+  "source_snapshot_at": null,
+  "verified": {
+    "logging_deployed": false,
+    "mapping": false,
+    "screen_values": false,
+    "event_values": false,
+    "session_source_keys": false,
+    "source_reconciled": false,
+    "coverage": false
+  },
+  "evidence": {},
+  "scopes": [],
+  "check_counts": {
+    "raw_not_in_silver": null,
+    "silver_not_in_raw": null,
+    "screen_mismatches": null,
+    "value_mismatches": null,
+    "duplicate_screen_parameters": null,
+    "multi_stream_session_keys": null
+  }
+}

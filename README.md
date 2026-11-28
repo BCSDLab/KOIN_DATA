@@ -218,3 +218,7 @@ services, then restore prior DAG pause states. Preserve the new tables and evide
 Do not change legacy consumers or enable new logging/Gold flags during this rollout.
 
 운영 Gold의 자동 갱신·실패 처리·미검증 지표 정책은 [Gold 자동 갱신](docs/gold_auto_refresh.md)을 참고합니다.
+
+현행 서비스 관측과 홈 진입 분류는 [서비스 관측 Gold](docs/gold_service_scope.md)를 참고합니다.
+
+Gold 저장 구조를 원래 두 테이블로 통합하는 45/20 계약과 전환 조건은 [Gold 두 테이블 통합](docs/gold_two_table_migration.md)을 참고합니다. 전환은 기본 비활성이며 병합만으로 운영 테이블을 바꾸지 않습니다.

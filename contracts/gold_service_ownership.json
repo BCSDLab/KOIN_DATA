@@ -1,0 +1,279 @@
+{
+  "spec_revision": "c11f07d9b89ed4fa465dcc704b11c6baa19f4037",
+  "source_group": "10-홈화면-리디자인",
+  "excluded_source_groups": [
+    "09-배너",
+    "03-사장님"
+  ],
+  "excluded_logical_services": [
+    "banner",
+    "owner"
+  ],
+  "evidence": "User requested excluding banners and splitting every current home-redesign event by its actual purpose, including callvan. Raw labels and Silver classification remain unchanged. User additionally excluded owner/business from all service analytics and limited club to WEB.",
+  "additional_groups": {
+    "notifications": {
+      "label": "알림",
+      "group": "10-홈화면-리디자인#알림"
+    },
+    "home": {
+      "label": "홈",
+      "group": "10-홈화면-리디자인#홈"
+    },
+    "category_menu": {
+      "label": "카테고리 메뉴",
+      "group": "10-홈화면-리디자인#카테고리"
+    },
+    "chat": {
+      "label": "채팅",
+      "group": "10-홈화면-리디자인#채팅"
+    },
+    "facility": {
+      "label": "교내 시설물 정보",
+      "group": "10-홈화면-리디자인#교내시설"
+    }
+  },
+  "home_ownership": [
+    {
+      "label": "banner__main__fixed_banner__page_select__click",
+      "title": "1-13 고정 배너 하단 점 선택",
+      "reporting_service_key": null,
+      "excluded": true
+    },
+    {
+      "label": "main__main__notification_list__entry__click",
+      "title": "1-1 알림 클릭",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "shop__main__shop_entry__popular_entry__click",
+      "title": "1-10 많이 찾는 상점 둘러보기 클릭",
+      "reporting_service_key": "01",
+      "excluded": false
+    },
+    {
+      "label": "banner__main__fixed_banner__click",
+      "title": "1-11 PC 홈 고정 배너 이미지 클릭",
+      "reporting_service_key": null,
+      "excluded": true
+    },
+    {
+      "label": "timetable__main__timetable_entry__title_entry__click",
+      "title": "1-14 PC 홈 시간표 제목 클릭",
+      "reporting_service_key": "16",
+      "excluded": false
+    },
+    {
+      "label": "timetable__main__timetable_entry__widget_entry__click",
+      "title": "1-15 PC 홈 시간표 위젯 본문 클릭",
+      "reporting_service_key": "16",
+      "excluded": false
+    },
+    {
+      "label": "main__notification_list__notification_list__delete__click",
+      "title": "1-2-1 알림 클릭 내부",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "main__notification_list__notification_list__delete__swipe",
+      "title": "1-2-1 알림 클릭 내부",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "main__notification_list__notification_list__read_all__click",
+      "title": "1-2-2 알림 클릭 내부",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "main__notification_list__notification_list__delete_all__click",
+      "title": "1-2-2 알림 클릭 내부",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "main__notification_list__notification_list__item_entry__click",
+      "title": "1-2 알림 클릭 내부",
+      "reporting_service_key": "notifications",
+      "excluded": false
+    },
+    {
+      "label": "main__main__meal__click",
+      "title": "1-3 메인 식단 진입 클릭",
+      "reporting_service_key": "06",
+      "excluded": false
+    },
+    {
+      "label": "main__main__corner__select",
+      "title": "1-4 식단 코너 클릭",
+      "reporting_service_key": "06",
+      "excluded": false
+    },
+    {
+      "label": "ticket__main__bus_entry__ticket_entry__click",
+      "title": "1-5 서틀 탑승권 클릭",
+      "reporting_service_key": "07",
+      "excluded": false
+    },
+    {
+      "label": "callvan__main__callvan_entry__recruitment_list_entry__click",
+      "title": "1-6 콜벤팟 모집 보기 클릭",
+      "reporting_service_key": "11",
+      "excluded": false
+    },
+    {
+      "label": "main__main__bus_entry__timetable_entry__click",
+      "title": "1-7 버스 시간표 클릭",
+      "reporting_service_key": "07",
+      "excluded": false
+    },
+    {
+      "label": "bus__main__bus_entry__search_entry__click",
+      "title": "1-8 버스 노선 클릭",
+      "reporting_service_key": "07",
+      "excluded": false
+    },
+    {
+      "label": "main__main__shop_entry__main_entry__click",
+      "title": "1-9 주변 상점 전체보기 클릭",
+      "reporting_service_key": "01",
+      "excluded": false
+    },
+    {
+      "label": "main__main__navigation__main_entry__click",
+      "title": "2-1 네비게이션 바 홈 클릭",
+      "reporting_service_key": "home",
+      "excluded": false
+    },
+    {
+      "label": "main__main__navigation__category_menu_entry__click",
+      "title": "2-2 네비게이션 바 카테고리 클릭",
+      "reporting_service_key": "category_menu",
+      "excluded": false
+    },
+    {
+      "label": "main__main__notice_entry__navigation_entry__click",
+      "title": "2-3 네비게이션 바 게시판 클릭",
+      "reporting_service_key": "08",
+      "excluded": false
+    },
+    {
+      "label": "main__main__navigation__profile_entry__click",
+      "title": "2-4 네비게이션 바 프로필 클릭",
+      "reporting_service_key": "15",
+      "excluded": false
+    },
+    {
+      "label": "team_recruit__main_category__category_navigation__team_recruit_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "13",
+      "excluded": false
+    },
+    {
+      "label": "board__main_category__category_navigation__lost_item_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "08",
+      "excluded": false
+    },
+    {
+      "label": "facility__main_category__category_navigation__facility_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "facility",
+      "excluded": false
+    },
+    {
+      "label": "department__main_category__category_navigation__department_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "12",
+      "excluded": false
+    },
+    {
+      "label": "cafeteria__main_category__category_navigation__cafeteria_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "06",
+      "excluded": false
+    },
+    {
+      "label": "shop__main_category__category_navigation__shop_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "01",
+      "excluded": false
+    },
+    {
+      "label": "timetable__main_category__category_navigation__timetable_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "16",
+      "excluded": false
+    },
+    {
+      "label": "bus__main_category__category_navigation__timetable_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "07",
+      "excluded": false
+    },
+    {
+      "label": "bus__main_category__category_navigation__search_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "07",
+      "excluded": false
+    },
+    {
+      "label": "callvan__main_category__category_navigation__callvan_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "11",
+      "excluded": false
+    },
+    {
+      "label": "chat__main_category__category_navigation__chat_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "chat",
+      "excluded": false
+    },
+    {
+      "label": "real_estate__main_category__category_navigation__real_estate_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": "02",
+      "excluded": false
+    },
+    {
+      "label": "owner__main_category__category_navigation__owner_entry__click",
+      "title": "3-6 카테고리 내부 클릭 (현재 로깅) 2026.08.30 이후 찍히는 로깅",
+      "reporting_service_key": null,
+      "excluded": true
+    },
+    {
+      "label": "timetable__main_profile__timetable_entry__entry__click",
+      "title": "4-1 내 시간표 클릭",
+      "reporting_service_key": "16",
+      "excluded": false
+    },
+    {
+      "label": "account__main_profile__login__entry__click",
+      "title": "4-2 로그인 클릭",
+      "reporting_service_key": "15",
+      "excluded": false
+    },
+    {
+      "label": "account__main_profile__logout__click",
+      "title": "4-3 로그아웃 클릭",
+      "reporting_service_key": "15",
+      "excluded": false
+    },
+    {
+      "label": "account__main_profile__account_config__entry__click",
+      "title": "4-4 설정 클릭",
+      "reporting_service_key": "15",
+      "excluded": false
+    }
+  ],
+  "allowed_platforms": {
+    "23": [
+      "WEB"
+    ]
+  },
+  "display_labels": {
+    "23": "동아리 (WEB)"
+  }
+}

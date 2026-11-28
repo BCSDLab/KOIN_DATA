@@ -15,6 +15,7 @@ import re
 import tempfile
 
 from gold_stage import GATES, TABLES, STAGE, compile_models, compiled_path
+from gold_schema import tables_for_layout
 
 PROD = 'kap-chat'
 NAMES = tuple(TABLES)
@@ -22,7 +23,8 @@ START = '2026-11-25'
 REGION = 'asia-northeast3'
 
 
-def contract(end_date, snapshot, run_key):
+def contract(end_date, snapshot, run_key, storage_layout='four_table_v1'):
+    tables_for_layout(storage_layout)
     end = dt.date.fromisoformat(end_date)
     end_date = end.isoformat()
     instant = dt.datetime.fromisoformat(snapshot.replace('Z', '+00:00'))
@@ -31,10 +33,10 @@ def contract(end_date, snapshot, run_key):
     if end >= instant.astimezone(dt.timezone(dt.timedelta(hours=9))).date():
         raise ValueError('Gold end must precede snapshot KST date')
     key = hashlib.sha256(run_key.encode()).hexdigest()[:24]
-    p = dict(build_id='gold_provisional_'+key, snapshot_at=snapshot, computed_at=snapshot,
+    p = dict(storage_layout=storage_layout, build_id='gold_provisional_'+key, snapshot_at=snapshot, computed_at=snapshot,
              logging_start_dt=START, event_complete_start_dt=START, event_complete_dt=end_date,
              metric_start_dt=START, metric_end_dt=end_date, funnel_version='new_logging_v1_draft',
-             session_inactivity_minutes=0, late_arrival_hours=0,
+             session_inactivity_minutes=0, late_arrival_hours=0, current_funnel_contract_only=True, funnel_completion_enabled=False,
              main_visit_platforms=[], naming_scopes=[], approved_legacy_labels=[])
     p.update({g:False for g in GATES})
     p.update({g+'_evidence':'' for g in GATES})
@@ -91,7 +93,7 @@ def refresh_sql(p, queries):
             f"ASSERT (SELECT SUM(event_cnt_day) FROM {a})=(SELECT COUNT(*) FROM input_events WHERE user_pseudo_id IS NOT NULL) AS 'Event total';",
             f"ASSERT NOT EXISTS(WITH expected AS (SELECT event_dt,user_pseudo_id FROM input_events WHERE user_pseudo_id IS NOT NULL UNION DISTINCT SELECT DATE(signup_completed_at,'Asia/Seoul'),user_pseudo_id FROM input_users WHERE signup_completed_at IS NOT NULL) SELECT 1 FROM expected e FULL JOIN {a} g USING(event_dt,user_pseudo_id) WHERE e.user_pseudo_id IS NULL OR g.user_pseudo_id IS NULL) AS 'User day membership';",
             'BEGIN TRANSACTION;']
-    for n,(columns,_,_) in TABLES.items():
+    for n,(columns,_,_) in tables_for_layout(p.get('storage_layout','four_table_v1')).items():
         cols=','.join('`'+c+'`' for c,_ in columns)
         # Preserve physical schema, partitioning, permissions and labels.
         sql += [f'DELETE FROM `{PROD}.gold.{n}` WHERE TRUE;',
@@ -111,6 +113,10 @@ def save(path, value):
 def run(args):
     from google.cloud import bigquery
     from google.api_core.exceptions import NotFound
+    layout=os.environ.get('KOIN_DATA_GOLD_STORAGE_LAYOUT','four_table_v1')
+    tables_for_layout(layout)
+    if layout=='two_table_v1' and os.environ.get('KOIN_DATA_GOLD_ALL_SERVICES_ENABLED')!='true':
+        raise ValueError('Two-table storage requires the reviewed service pipeline')
     args.state_dir.mkdir(parents=True,exist_ok=True)
     # The installed Airflow executor is single-host; the same one-slot writer pool
     # also serializes dbt and Gold. This filesystem lock is an additional guard.
@@ -119,15 +125,21 @@ def run(args):
         key=hashlib.sha256(args.run_key.encode()).hexdigest()[:24]
         path=args.state_dir/(key+'.json')
         state=json.loads(path.read_text()) if path.exists() else {
-          'contract':contract(args.end_date,dt.datetime.now(dt.timezone.utc).isoformat(),args.run_key),
+          'contract':contract(args.end_date,dt.datetime.now(dt.timezone.utc).isoformat(),args.run_key,layout),
           'job_id':'gold_refresh_'+key,'end_date':args.end_date}
         if state['end_date']!=args.end_date:raise ValueError('Run ID reused for different dates')
-        p=state['contract'];save(path,state)
+        p=state['contract']
+        if p.get('storage_layout','four_table_v1')!=layout:
+            raise ValueError('Run ID storage layout changed; reconcile original Job')
+        save(path,state)
         with tempfile.TemporaryDirectory(prefix='gold_compile_') as temp:
             target=Path(temp)
             compile_models(p,'dbt',target,offline=True)
             queries={n:production_select(compiled_path(target,n).read_text()) for n in NAMES}
             sql=refresh_sql(p,queries)
+            if os.environ.get('KOIN_DATA_GOLD_ALL_SERVICES_ENABLED')=='true':
+                from gold_service_extension import extend_sql
+                sql=extend_sql(sql,p)
             digest=hashlib.sha256(sql.encode()).hexdigest()
             if 'sql_sha256' in state and state['sql_sha256']!=digest:
                 raise ValueError('Existing run SQL changed; reconcile original Job')
@@ -143,7 +155,10 @@ def run(args):
                 expected=[c for c,_ in TABLES[n][0]]
                 if [f.name for f in j.schema]!=expected:raise ValueError('Candidate schema changed')
                 actual=client.get_table(f'{PROD}.gold.{n}')
-                if list(actual.schema)!=list(j.schema):raise ValueError('Target schema changed')
+                if layout=='two_table_v1':
+                    from gold_two_table import validate_target_schema
+                    validate_target_schema(n,actual.schema,j.schema)
+                elif list(actual.schema)!=list(j.schema):raise ValueError('Target schema changed')
                 dry.append({'model':n,'bytes':j.total_bytes_processed})
             state['model_dry_runs']=dry;save(path,state)
             if sum(d['bytes'] for d in dry)>args.max_bytes//4:
