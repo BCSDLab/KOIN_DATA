@@ -22,6 +22,9 @@ def env():
         {k:v for k,v in e.items() if k.startswith(("KOIN_DATA_GA4","KOIN_DATA_APP_DB"))},evidence="test"))
     return e
 
+# Keep DAG helpers out of dbt plugin discovery after imports.
+sys.path[:] = [p for p in sys.path if p != str(Path(__file__).resolve().parents[2]/"airflow/dags")]
+
 class PolicyTests(unittest.TestCase):
     def setUp(self):
         self.tables={f"2026110{n}":{"rows":n*100,"modified":n,"created":n} for n in range(1,8)}
