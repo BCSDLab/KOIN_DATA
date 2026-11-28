@@ -64,7 +64,9 @@ class MonthlyDatesTests(unittest.TestCase):
     def test_actual_dag_templates_share_window_and_reject_stale_retry(self):
         tree = ast.parse((DAGS / "dbt_ga4_monthly.py").read_text(encoding="utf-8"))
         dag = next(node for node in ast.walk(tree) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "DbtDag")
-        args = ast.literal_eval(next(kw.value for kw in dag.keywords if kw.arg == "operator_args"))
+        expression = next(kw.value for kw in dag.keywords if kw.arg == "operator_args")
+        args = eval(compile(ast.Expression(expression), 'dbt_ga4_monthly.py', 'eval'),
+                    {'mapping_vars': lambda: {}, 'silver_execution_options': lambda: {}})
         window = self.prepare(date(2026, 9, 5))
         ti = SimpleNamespace(xcom_pull=lambda **_: window)
         env = Environment(undefined=StrictUndefined)

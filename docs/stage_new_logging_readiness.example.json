@@ -1,0 +1,30 @@
+{
+  "purpose": "Review record only; not an executable deployment configuration",
+  "output_project": "koin-stage-438512",
+  "reviewed_commit": null,
+  "previous_stage_commit": null,
+  "approved_source_contract_evidence": null,
+  "platform_deployments": [],
+  "approved_naming_scopes": [],
+  "writer_paths_share_contract": false,
+  "checkpoint_signature_covers_contract": false,
+  "pending_jobs_reconciled": false,
+  "stage_writers_drained": false,
+  "fresh_backup_verified": false,
+  "fresh_backup_expiration": null,
+  "rollback_reviewed": false,
+  "raw_logging_verified": false,
+  "silver_mapping_verified": false,
+  "main_visit_verified": false,
+  "signup_verified": false,
+  "session_verified": false,
+  "coverage_verified": false,
+  "gold_candidate_verified": false,
+  "stage_deployment_performed": false,
+  "runtime_activation_performed": false,
+  "gold_publication_performed": false,
+  "held_platform_contracts": [
+    "main__main__shop_entry__main_entry__click / DA1 / click / WEB",
+    "main__main__notice_entry__navigation_entry__click / DA2 / click / WEB"
+  ]
+}

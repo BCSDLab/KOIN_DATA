@@ -1,0 +1,196 @@
+{
+  "completed_at": "2026-11-28T09:49:05.256617+00:00",
+  "spec_revision": "30ed836134b76d8f7a4f015f86b28557b99a5daf",
+  "code_revision": "4760374c00ee50ceaf3001905038cd3e5cd2ddda",
+  "source_date_range": [
+    "2026-11-25",
+    "2026-11-26"
+  ],
+  "classification_columns": [
+    "service_name",
+    "funnel_stage",
+    "step_order",
+    "is_entry_event",
+    "is_core_action",
+    "stage_scope",
+    "service_step_order"
+  ],
+  "coverage": {
+    "labels": 464,
+    "active_labels": 450,
+    "frozen_labels": 6,
+    "pending_labels": 8,
+    "platform_contracts": 1025,
+    "observed_contracts": 208,
+    "unobserved_contracts": 817,
+    "platforms": {
+      "ANDROID": {
+        "contracts": 331,
+        "observed_contracts": 87,
+        "unobserved_contracts": 244,
+        "eligible_events": 12400
+      },
+      "IOS": {
+        "contracts": 342,
+        "observed_contracts": 121,
+        "unobserved_contracts": 221,
+        "eligible_events": 10210
+      },
+      "WEB": {
+        "contracts": 352,
+        "observed_contracts": 0,
+        "unobserved_contracts": 352,
+        "eligible_events": 0
+      }
+    }
+  },
+  "mapping_results": [
+    {
+      "platform": "ANDROID",
+      "event_name": "DA1",
+      "scope_rows": 10301,
+      "changed_rows": 10301,
+      "unmapped_before": 7116,
+      "unmapped_after": 0
+    },
+    {
+      "platform": "ANDROID",
+      "event_name": "DA2",
+      "scope_rows": 2099,
+      "changed_rows": 2098,
+      "unmapped_before": 2098,
+      "unmapped_after": 0
+    },
+    {
+      "platform": "IOS",
+      "event_name": "DA1",
+      "scope_rows": 6386,
+      "changed_rows": 6386,
+      "unmapped_before": 4069,
+      "unmapped_after": 0
+    },
+    {
+      "platform": "IOS",
+      "event_name": "DA2",
+      "scope_rows": 3824,
+      "changed_rows": 3821,
+      "unmapped_before": 3821,
+      "unmapped_after": 0
+    }
+  ],
+  "range_rows": 65301,
+  "matched_current_contract_events": 22610,
+  "updated_rows": 22606,
+  "raw_field_violations": 0,
+  "post_apply_blocking_violations": 0,
+  "outside_partitions_unchanged": 860,
+  "audit_counts": {
+    "legacy_or_system_preserved": 39223,
+    "current_contract_eligible": 22610,
+    "current_contract_mismatch": 511,
+    "frozen_preserved": 1754,
+    "retired_or_unregistered": 1203
+  },
+  "protected_tables": [
+    {
+      "table": "koin-stage-438512.silver.silver_events_v2",
+      "rows": 22103012,
+      "schema_preserved": true,
+      "etag_preserved": false,
+      "expected_classification_update": true
+    },
+    {
+      "table": "koin-stage-438512.silver.silver__users",
+      "rows": 58239,
+      "schema_preserved": true,
+      "etag_preserved": true,
+      "expected_classification_update": false
+    },
+    {
+      "table": "koin-stage-438512.gold.mart_kpi_user_daily",
+      "rows": 0,
+      "schema_preserved": true,
+      "etag_preserved": true,
+      "expected_classification_update": false
+    },
+    {
+      "table": "koin-stage-438512.gold.mart_service_metrics_daily",
+      "rows": 0,
+      "schema_preserved": true,
+      "etag_preserved": true,
+      "expected_classification_update": false
+    },
+    {
+      "table": "kap-chat.silver.silver_events_v2",
+      "rows": 22382114,
+      "schema_preserved": true,
+      "etag_preserved": true,
+      "expected_classification_update": false
+    },
+    {
+      "table": "kap-chat.silver.silver__users",
+      "rows": 58262,
+      "schema_preserved": true,
+      "etag_preserved": true,
+      "expected_classification_update": false
+    }
+  ],
+  "production_writes": false,
+  "gold_writes": false,
+  "user_table_writes": false,
+  "airflow_settings_changed": false,
+  "pr_merges": false,
+  "query_billed_bytes": 701497344,
+  "query_processed_bytes": 630544514,
+  "pricing_note": "Conservative budget estimate at USD10/TiB, not actual invoice; monthly free tier and regional pricing apply; QA storage separate.",
+  "qa_dataset": "koin-stage-438512.qa_silver_mapping_20261128092123",
+  "qa_table_expiration_hours": 48,
+  "rollback_first_attempt_confirmed": true,
+  "first_attempt_job_id": "stage_silver_s20261128092123_all_apply_stage",
+  "successful_job_id": "stage_silver_s20261128092123_all_apply_stage_v2",
+  "normal_classification_activation": false,
+  "stage_runtime_after": {
+    "dags": [
+      {
+        "dag_id": "dbt_ga4_stage_late_validation",
+        "is_paused": true
+      },
+      {
+        "dag_id": "dbt_ga4_stage_late_arrivals",
+        "is_paused": true
+      },
+      {
+        "dag_id": "dbt_ga4_daily",
+        "is_paused": true
+      },
+      {
+        "dag_id": "dbt_ga4_monthly",
+        "is_paused": true
+      }
+    ],
+    "active_runs": 0,
+    "pools": [
+      {
+        "pool": "koin_stage_silver_writes",
+        "slots": 1
+      }
+    ],
+    "pending": {
+      "job_id": "stage_ga4_late_20261109_437cdfe03c814abf885ee42dea713de3",
+      "date": "20261109",
+      "signature": "2fdb52ac9229552e95f888de8589179ae1ae5f4e8919f8e29bc235a488337e66",
+      "mapping_fingerprint": "80c86bc7392674fea1e594d09527da92247b49196a6e9cf52341371ba7c3545f",
+      "verify_only": false
+    },
+    "versions_count": 6,
+    "read_only": true
+  },
+  "input_snapshot_at": "2026-11-28T09:21:23.224755+00:00",
+  "apply_sql_sha256": "50470872a22a21bd1a891e05ba5d78ccb7a80f7de1a24fadcd7499306d3455b3",
+  "evidence_scope": "Historical Stage manual pilot; no personal identifiers, credentials, or raw event payloads included",
+  "mapping_source_sha256": {
+    "dbt/macros/silver_logging_v1.sql": "a0648a6327eb6c205d24acdfc9ec0ced190e5e3725bdee0c07c63de764b65f1a",
+    "dbt/macros/silver_logging_v1_catalog.sql": "001c4cedd1c2cb16e636cf2657468e901bb8c5e904de962b7b266840624dfb42",
+    "dbt/macros/silver_logging_v1_expected.sql": "126d0ac9a17292484f1296a6465b78f9465e2aada2ce9e8080b8ea8398794904"
+  }
+}
