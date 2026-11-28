@@ -63,6 +63,13 @@ class PublicationTests(unittest.TestCase):
         self.assertIn('mart_kpi_user_daily_candidate', checks)
         self.assertLess(sql.index('SELECT * FROM gold_input_quality_candidate'),boundary)
 
+    def test_candidate_contract_accepts_unverified_publication_gates(self):
+        for gate in gold_stage.GATES:
+            self.p[gate] = False
+        gold_stage.validate_contract(self.p, publish=False)
+        with self.assertRaisesRegex(ValueError, 'Publication blocked'):
+            gold_stage.validate_contract(self.p, publish=True)
+
     def test_unverified_gate_blocks(self):
         self.p['mapping_verified'] = False
         with self.assertRaisesRegex(ValueError,'Publication blocked'):
