@@ -14,7 +14,7 @@ class DashboardPlatformPlanTests(unittest.TestCase):
         filters = [{'id': key} for key in [
             'NATIVE_FILTER-GOLD-TIME', 'NATIVE_FILTER-GOLD-PLATFORM-ALL',
             'NATIVE_FILTER-GOLD-SERVICE-ALL', 'NATIVE_FILTER-GOLD-ANALYSIS-SERVICE-SINGLE']]
-        p = {'metric': {}, 'metrics': [{'sqlExpression': 'COUNTIF(is_active_any_event=1)'}]}
+        p = {'metric': {}, 'metrics': [{'sqlExpression': 'COUNTIF(is_active_any_event=1)'}], 'time_range':'2026-11-25 : now'}
         q = {'queries': [{}]}
         return {'dashboard': {'json_metadata': json.dumps({'native_filter_configuration': filters}),
                              'position_json': json.dumps({k: {'parents': ['ROOT_ID']} for k in [
@@ -48,7 +48,16 @@ class DashboardPlatformPlanTests(unittest.TestCase):
             p = json.loads(card['params'])
             self.assertEqual(p['datasource'], '34__table')
             self.assertIn('formal_publication_verified', p['metric']['sqlExpression'])
-            self.assertEqual(card['viz_type'], 'big_number_total')
+            self.assertEqual(card['viz_type'], 'table')
+            self.assertIn('관측 기간 부족',p['metrics'][0]['sqlExpression'])
+
+    def test_monthly_cards_avoid_automatic_selected_day_filter(self):
+        plan=prepare(self.snapshot(),[101,102])
+        for cid in ['47','49','50','57']:
+            p=json.loads(plan['charts'][cid]['params']);q=json.loads(plan['charts'][cid]['query_context'])
+            self.assertIsNone(q['queries'][0]['granularity'])
+            self.assertEqual(p['datasource'],'34__table')
+            self.assertEqual(sum(f['operator']=='TEMPORAL_RANGE' for f in p['adhoc_filters']),1)
 
     def test_old_four_table_layout_does_not_require_platform_array(self):
         self.assertNotIn('platform_activity', view_sql('four_table_v1'))

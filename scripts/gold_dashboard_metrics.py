@@ -28,8 +28,18 @@ def monthly_metric(kind):
 
 def return_membership():
     # Do not remove the anchor-platform WHERE filter for fact charts.
-    return """EXISTS(SELECT 1 FROM UNNEST(observation_return_platforms) p
-{% if filter_values('platform_dominant') %}WHERE p IN {{ filter_values('platform_dominant')|unique|list|where_in }}{% endif %})"""
+    return """{% if filter_values('platform_dominant') %}(
+{% for p in filter_values('platform_dominant')|unique|list %}{% if not loop.first %} OR {% endif %}{{ [p]|where_in }} IN UNNEST(observation_return_platforms){% endfor %})
+{% else %}ARRAY_LENGTH(observation_return_platforms)>0{% endif %}"""
+
+
+def dashboard_monthly_metric(kind):
+    """The physical Gold view exposes facts, so custom SQL needs no subquery."""
+    if kind not in ('mau', 'new'):
+        raise ValueError('Unknown monthly KPI')
+    scope = "metric_dt >= {{ month_start }} AND metric_dt < DATE_ADD({{ month_start }},INTERVAL 1 MONTH) AND observation_user_id IS NOT NULL"
+    condition = scope + (" AND observation_user_segment='new'" if kind == 'new' else '')
+    return MONTH_PREFIX.replace("get_filters('event_dt'", "get_filters('metric_dt'") + f'CASE WHEN COUNTIF({scope})=0 THEN NULL ELSE COUNT(DISTINCT IF({condition},observation_user_id,NULL)) END'
 
 
 def cohort_cell(day):

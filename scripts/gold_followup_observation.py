@@ -89,6 +89,17 @@ def append_sql(base_query, definition_approved=False):
     # The old aggregated fields remain available while charts migrate to per-user facts.
     return f"""WITH existing AS (SELECT * EXCEPT(observation_window_available),observation_window_available AS legacy_window_available FROM ({base_query})),
 retention AS ({retention_sql()}), nonreturn AS ({nonreturn_sql(definition_approved)}), range_facts AS ({range_sql()}),
+monthly_facts AS (
+ SELECT u.event_dt metric_dt,u.user_pseudo_id observation_user_id,u.build_id,p.platform platform_dominant,
+ IF(u.is_new_user=1 AND u.event_dt=u.first_seen_dt,'new','existing') observation_user_segment
+ FROM `kap-chat.gold.mart_kpi_user_daily` u JOIN (
+ SELECT MIN(b.build_id) build_id FROM `kap-chat.gold.mart_kpi_user_daily` b
+ HAVING COUNT(DISTINCT b.build_id)=1 AND COUNT(DISTINCT b.user_snapshot_at)=1
+ AND COUNT(DISTINCT b.event_complete_start_dt)=1 AND COUNT(DISTINCT b.event_complete_dt)=1
+ AND COUNTIF(b.build_id IS NULL OR b.user_snapshot_at IS NULL OR b.event_complete_start_dt IS NULL OR b.event_complete_dt IS NULL)=0
+ ) pinned USING(build_id),UNNEST(u.platform_activity) p
+ WHERE p.event_cnt_day>0 AND u.is_active_any_event=1
+),
 template AS (SELECT * FROM existing WHERE graph_type='cohort' LIMIT 1),
 funnel_platform AS (
  SELECT u.event_dt,u.user_pseudo_id,u.build_id,session_key,MIN(p.platform) platform
@@ -112,5 +123,9 @@ funnel_platform AS (
  SELECT t.* REPLACE('__all__' AS reporting_service_key,'코인 전체' AS service_label,'kpi_nonreturn' AS graph_type,n.metric_dt AS metric_dt,1 AS period_n,'다음 주' AS period_label,CAST(NULL AS INT64) AS diagnostic_cohort_users,CAST(NULL AS INT64) AS observed_cohort_users,CAST(NULL AS INT64) AS observed_return_users,CAST(NULL AS BOOL) AS legacy_window_available,CAST(NULL AS STRING) AS cohort_observation_label),
  n.observation_user_id,n.platform_dominant,n.observation_start_dt,n.observation_end_dt,n.observation_window_available,n.observation_user_segment,n.observation_return_platforms
  FROM template t JOIN nonreturn n ON n.build_id=t.build_id AND n.reporting_service_key='__all__'
+ UNION ALL
+ SELECT t.* REPLACE('__all__' AS reporting_service_key,'코인 전체' AS service_label,'kpi_monthly' AS graph_type,m.metric_dt AS metric_dt,CAST(NULL AS INT64) AS period_n,CAST(NULL AS STRING) AS period_label,CAST(NULL AS INT64) AS diagnostic_cohort_users,CAST(NULL AS INT64) AS observed_cohort_users,CAST(NULL AS INT64) AS observed_return_users,CAST(NULL AS BOOL) AS legacy_window_available,CAST(NULL AS STRING) AS cohort_observation_label),
+ m.observation_user_id,m.platform_dominant,m.metric_dt,m.metric_dt,TRUE,m.observation_user_segment,ARRAY<STRING>[]
+ FROM template t JOIN monthly_facts m ON m.build_id=t.build_id
 )
 SELECT combined.*,FALSE AS formal_publication_verified FROM combined"""

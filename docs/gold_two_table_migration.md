@@ -2,9 +2,11 @@
 
 ## 목표와 현재 상태
 
-최종 저장 대상은 `mart_kpi_user_daily` 45컬럼과 `mart_service_metrics_daily` 20컬럼이다. 기존 사용자 44컬럼은 값과 순서를 보존하고 마지막에 `service_activity ARRAY<STRUCT<...>>`만 추가한다. 서비스별 사실을 USER×DAY 행으로 펼쳐 MAU·신규 사용자 합계를 중복시키지 않는다.
+최종 저장 대상은 `mart_kpi_user_daily` 46컬럼과 `mart_service_metrics_daily` 20컬럼이다. 기존 사용자 44컬럼은 값과 순서를 보존하고 뒤에 `service_activity`·`platform_activity` 배열을 추가한다. 서비스별 사실을 USER×DAY 행으로 펼쳐 MAU·신규 사용자 합계를 중복시키지 않는다.
 
-현재 Stage·Production은 **45/20, 물리 테이블 2개 + 조회 뷰 4개**다. 승인 파일은 `storage_layout=two_table_v1`, `services_enabled=true`이며 전환은 완료됐다. 운영은 V2/User 검사 뒤 같은 일별 DAG에서 두 Gold를 공동 갱신한다. 아래 이행 전 절차와 당시 검증 기록은 이력이다. 라이브러리의 `four_table_v1` 호환 경로가 현재 운영 설정을 뜻하지는 않는다.
+현재 Stage·Production은 **46/20, 물리 테이블 2개 + 조회 뷰 4개**다. 승인 파일은 `storage_layout=two_table_v1`, `services_enabled=true`이며 전환은 완료됐다. 운영은 V2/User 검사 뒤 같은 일별 DAG에서 두 Gold를 공동 갱신한다. 아래 이행 전 절차와 당시 검증 기록은 이력이다. 라이브러리의 `four_table_v1` 호환 경로가 현재 운영 설정을 뜻하지는 않는다.
+
+실제 플랫폼별 활동 확장과 동일 ID 중복 제거는 [플랫폼 필터 검증](gold_platform_filters.md)을 따른다. 아래 45/20 전환 절차는 이전 이행 이력이다.
 
 ## 서비스 기록과 목록
 
@@ -16,10 +18,10 @@
 
 ## 코드 경로
 
-- `gold_schema.py`: 이전 후보와 현행45/20 저장 계약을 명시적으로 분리한다.
+- `gold_schema.py`: 이전 후보와 현행46/20 저장 계약을 명시적으로 분리한다.
 - `gold_service_extension.py`: `storage_layout=two_table_v1`에서는 서비스 후보를 TEMP로만 만들고 배열로 포장한다. 보조 테이블2개에는 쓰지 않는다.
-- `gold_two_table.py`: 배열 포장·전체 내용 보존·부모 누락 검증과 조회 SQL을 제공한다. 기본 dbt SELECT는 내부 계산 계약이며 공동 공개 전 45/20으로 포장한다. 개별 dbt 공개 차단은 유지한다.
-- `gold_production_refresh.py`: 두 테이블만 동일 트랜잭션으로 공개한다. 운영45컬럼 이행 전에는 스키마 검사에서 차단한다. 기존 실행 ID의 저장 모드 변경은 거부한다.
+- `gold_two_table.py`: 배열 포장·전체 내용 보존·부모 누락 검증과 조회 SQL을 제공한다. 기본 dbt SELECT는 내부 계산 계약이며 공동 공개 전 46/20으로 포장한다. 개별 dbt 공개 차단은 유지한다.
+- `gold_production_refresh.py`: 두 테이블만 동일 트랜잭션으로 공개한다. 운영46컬럼 이행 전에는 스키마 검사에서 차단한다. 기존 실행 ID의 저장 모드 변경은 거부한다.
 - Airflow 승인 파일의 `storage_layout=two_table_v1`과 `services_enabled=true`가 모두 필요하다. 환경변수 상속만으로 전환할 수 없다. 현재 두 환경의 승인 파일은 위 설정으로 전환됐다.
 
 ## [이력] 전환 전 작성한 이행 절차

@@ -151,7 +151,7 @@ services:
       --email \"$${SUPERSET_ADMIN_EMAIL}\"
       --password \"$${SUPERSET_ADMIN_PASSWORD}\" || true &&
       superset init &&
-      gunicorn --bind 0.0.0.0:8088 --workers 2 --timeout 120 'superset.app:create_app()'"
+      gunicorn --bind 0.0.0.0:8088 --workers 2 --threads 8 --worker-class gthread --timeout 120 'superset.app:create_app()'"
     restart: unless-stopped
 
 volumes:

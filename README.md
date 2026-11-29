@@ -222,6 +222,6 @@ Do not change legacy consumers or enable new logging/Gold flags during this roll
 
 현행 서비스 관측과 홈 진입 분류는 [서비스 관측 Gold](docs/gold_service_scope.md)를 참고합니다.
 
-현행 Gold는 사용자 45열·집계 20열의 물리 테이블 2개와 조회 뷰 4개입니다. Stage·Production 모두 `two_table_v1`으로 전환됐으며 사용자 테이블의 `service_activity` 배열에 서비스 기록을 저장합니다. [Gold 두 테이블 통합](docs/gold_two_table_migration.md)에 현재 계약과 이행 이력을 정리했습니다. 공식 퍼널·리텐션 검증 대기 정책은 유지합니다.
+현행 Gold는 사용자 46열·집계 20열의 물리 테이블 2개와 조회 뷰 4개입니다. Stage·Production 모두 `two_table_v1`으로 전환됐으며 사용자 테이블의 `service_activity`·`platform_activity` 배열에 서비스와 실제 플랫폼별 활동을 저장합니다. [플랫폼 필터 검증](docs/gold_platform_filters.md)에 집계 기준과 반영 결과를 정리했습니다. [Gold 두 테이블 통합](docs/gold_two_table_migration.md)에 현재 계약과 이행 이력을 정리했습니다. 공식 퍼널·리텐션 검증 대기 정책은 유지합니다.
 
 매일09시 Silver 검사 뒤 같은 DAG의 Gold 완료를 확인하는 운영 연결과 입력 대기·기존 Job 처리 정책은 [Gold 자동 갱신](docs/gold_auto_refresh.md)에 설명되어 있습니다. 운영 연결은 반영됐으며, 새 코드의 첫 예약 실행 완료는 배포 후 별도로 확인합니다.
