@@ -17,7 +17,8 @@ import tempfile
 from gold_stage import GATES, TABLES, STAGE, compile_models, compiled_path
 from gold_schema import tables_for_layout
 
-PROD = 'kap-chat'
+from gold_environment import output_project,validate_runtime
+PROD = output_project()
 NAMES = tuple(TABLES)
 START = '2026-11-25'
 REGION = 'asia-northeast3'
@@ -123,6 +124,7 @@ def record_job_outcome(job,state,path):
 
 
 def run(args):
+    validate_runtime(PROD)
     from google.cloud import bigquery
     from google.api_core.exceptions import NotFound
     layout=os.environ.get('KOIN_DATA_GOLD_STORAGE_LAYOUT','four_table_v1')
@@ -152,14 +154,15 @@ def run(args):
             if os.environ.get('KOIN_DATA_GOLD_ALL_SERVICES_ENABLED')=='true':
                 from gold_service_extension import extend_sql
                 sql=extend_sql(sql,p)
+            if PROD==STAGE and 'kap-chat' in sql:raise ValueError('Stage SQL contains Production reference')
             digest=hashlib.sha256(sql.encode()).hexdigest()
             if 'sql_sha256' in state and state['sql_sha256']!=digest:
                 raise ValueError('Existing run SQL changed; reconcile original Job')
             state['sql_sha256']=digest
             sqlfile=args.state_dir/(key+'.sql');sqlfile.write_text(sql);save(path,state)
-            from google.oauth2 import service_account
+            from google.auth import load_credentials_from_file
             keyfile=Path(os.environ.get('GOOGLE_APPLICATION_CREDENTIALS','/secrets/gcp-service-account.json'))
-            credentials=service_account.Credentials.from_service_account_file(str(keyfile)) if keyfile.is_file() else None
+            credentials=load_credentials_from_file(str(keyfile),scopes=["https://www.googleapis.com/auth/cloud-platform"])[0] if keyfile.is_file() else None
             client=bigquery.Client(project=PROD,location=REGION,credentials=credentials)
             dry=[]
             for n,q in queries.items():

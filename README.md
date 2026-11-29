@@ -223,4 +223,4 @@ Do not change legacy consumers or enable new logging/Gold flags during this roll
 
 Gold 저장 구조를 원래 두 테이블로 통합하는 45/20 계약과 전환 조건은 [Gold 두 테이블 통합](docs/gold_two_table_migration.md)을 참고합니다. 전환은 기본 비활성이며 병합만으로 운영 테이블을 바꾸지 않습니다.
 
-Gold의 입력 미도착 대기·시간별 후속 처리 및 기존 Job 확인 정책은 [운영 Gold 자동 갱신](docs/gold_auto_refresh.md#입력-대기와-후속-처리)에 설명되어 있습니다.
+매일09시 Silver 검사 뒤 같은 DAG의 Gold 완료를 확인하는 운영 연결과 입력 대기·기존 Job 처리 정책은 [Gold 자동 갱신](docs/gold_auto_refresh.md)에 설명되어 있습니다. 운영 연결은 반영됐으며, 새 코드의 첫 예약 실행 완료는 배포 후 별도로 확인합니다.

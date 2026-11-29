@@ -44,6 +44,6 @@ class TwoTableTests(unittest.TestCase):
   import os
   sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'airflow/dags'))
   import dbt_ga4_gold_refresh as m
-  with patch.object(m,'approval',return_value={'max_bytes':1024**3}),patch.object(m.subprocess,'run') as run,patch.dict(os.environ,{'KOIN_DATA_GOLD_STORAGE_LAYOUT':'two_table_v1'}):
+  with patch.object(m,'approval',return_value={'project':'kap-chat','max_bytes':1024**3}),patch.object(m.subprocess,'run') as run,patch.dict(os.environ,{'KOIN_DATA_GOLD_STORAGE_LAYOUT':'two_table_v1'}):
    m.refresh('one','20261127');self.assertEqual(run.call_args.kwargs['env']['KOIN_DATA_GOLD_STORAGE_LAYOUT'],'four_table_v1')
 if __name__=='__main__':unittest.main()

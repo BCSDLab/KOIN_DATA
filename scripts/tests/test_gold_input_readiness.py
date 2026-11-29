@@ -12,7 +12,7 @@ class Result:
  def result(self,**kw):return self.rows
 class Client:
  def __init__(self,latest='2026-11-28',target=4,daily=True):
-  self.daily=daily;self.latest=latest;self.target=target;self.calls=[];self.gold_end='2026-11-27';self.gold_snap=TIME-dt.timedelta(days=1);self.builds=['same','same']
+  self.daily=daily;self.latest=latest;self.target=target;self.calls=[];self.gold_end='2026-11-27';self.gold_snap=TIME-dt.timedelta(days=1);self.builds=['gold_provisional_same','gold_provisional_same']
  def get_table(self,name):
   if '.analytics_' in name:
    if not self.daily:raise Missing()
@@ -46,6 +46,8 @@ class ReadinessTests(unittest.TestCase):
  def test_newer_gold_not_overwritten(self):
   c=Client();c.gold_end='2026-11-29'
   with self.assertRaises(ValueError):probe_inputs(c,'2026-11-28',SNAP)
+ def test_pre_automation_gold_is_rebuilt_once(self):
+  c=Client();c.gold_end='2026-11-28';c.gold_snap=TIME;c.builds=['development','development'];self.assertEqual(probe_inputs(c,'2026-11-28',SNAP)['status'],'ready')
  def test_already_current_gold_is_covered(self):
   c=Client();c.gold_end='2026-11-28';c.gold_snap=TIME;r=probe_inputs(c,'2026-11-28',SNAP);self.assertEqual(r['status'],'covered')
 class QueueTests(unittest.TestCase):
@@ -84,4 +86,35 @@ class JobOutcomeTests(unittest.TestCase):
    job=N(reload=Mock(side_effect=ConnectionError('unavailable')));path=Path(d)/'job.json'
    with self.assertRaises(RuntimeError):record_job_outcome(job,{'job_state':'RUNNING'},path)
    state=json.loads(path.read_text());self.assertNotIn('committed',state);self.assertIn('observation_error',state)
+class SourceEventQueueTests(unittest.TestCase):
+ def test_new_source_request_does_not_starve_older_pending_date(self):
+  from gold_input_readiness import request_paths
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);request_paths(p,'source:old','20261128',1024**3,False);paths=request_paths(p,'source:new','20261129',1024**3,True)
+   self.assertEqual(len(paths),2);self.assertEqual({json.loads(x.read_text())['requested_end_date'] for x in paths},{'2026-11-28','2026-11-29'})
+ def test_source_event_retry_reuses_same_request(self):
+  from gold_input_readiness import request_paths
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);one=request_paths(p,'source','20261128',1024**3,True);two=request_paths(p,'source','20261128',1024**3,True);self.assertEqual(one,two)
+ def test_source_event_cannot_change_existing_date(self):
+  from gold_input_readiness import request_paths
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);request_paths(p,'source','20261128',1024**3,True)
+   with self.assertRaises(ValueError):request_paths(p,'source','20261129',1024**3,True)
 if __name__=='__main__':unittest.main()
+
+class ParentRequestOutcomeTests(unittest.TestCase):
+ def test_another_finished_request_cannot_make_current_wait_succeed(self):
+  from gold_input_readiness import request_paths,request_exit_code
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);request_paths(p,'current','20261128',1024**3,False)
+   self.assertEqual(request_exit_code(p,'current',1,1),WAIT)
+ def test_current_covered_can_succeed_with_unrelated_future_wait(self):
+  from gold_input_readiness import request_paths,request_exit_code
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d);path=request_paths(p,'current','20261127',1024**3,False)[0];x=json.loads(path.read_text());x['status']='covered';path.write_text(json.dumps(x))
+   self.assertEqual(request_exit_code(p,'current',1,1),0)
+ def test_manual_drain_preserves_partial_progress_behavior(self):
+  from gold_input_readiness import request_exit_code
+  self.assertEqual(request_exit_code(Path('/unused'),None,1,1),0)
+  self.assertEqual(request_exit_code(Path('/unused'),None,1,0),WAIT)
