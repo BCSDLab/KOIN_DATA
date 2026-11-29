@@ -110,6 +110,18 @@ def save(path, value):
     os.replace(temp,path)
 
 
+def record_job_outcome(job,state,path):
+    # result() 예외 뒤에도 실제 Job을 다시 조회한다. 확인 실패는 불명 상태로 남긴다.
+    try:
+        job.reload()
+    except Exception as exc:
+        state['observation_error']=type(exc).__name__+': '+str(exc)[:400]
+        save(path,state)
+        raise RuntimeError('Cannot confirm original Job outcome; do not resubmit') from exc
+    state.update(job_state=job.state,error=job.error_result,billed_bytes=job.total_bytes_billed)
+    save(path,state)
+
+
 def run(args):
     from google.cloud import bigquery
     from google.api_core.exceptions import NotFound
@@ -125,7 +137,7 @@ def run(args):
         key=hashlib.sha256(args.run_key.encode()).hexdigest()[:24]
         path=args.state_dir/(key+'.json')
         state=json.loads(path.read_text()) if path.exists() else {
-          'contract':contract(args.end_date,dt.datetime.now(dt.timezone.utc).isoformat(),args.run_key,layout),
+          'contract':contract(args.end_date,getattr(args,'snapshot_at',None) or dt.datetime.now(dt.timezone.utc).isoformat(),args.run_key,layout),
           'job_id':'gold_refresh_'+key,'end_date':args.end_date}
         if state['end_date']!=args.end_date:raise ValueError('Run ID reused for different dates')
         p=state['contract']
@@ -178,8 +190,7 @@ def run(args):
             if job.query!=sql:raise ValueError('Job SQL differs from durable intent')
             try:list(job.result(timeout=900))
             finally:
-                state.update(job_state=job.state,error=job.error_result,billed_bytes=job.total_bytes_billed)
-                save(path,state)
+                record_job_outcome(job,state,path)
             if job.error_result:raise RuntimeError('Gold transaction failed; inspect original Job')
             state['committed']=True;save(path,state)
             print(json.dumps({k:state[k] for k in ('job_id','job_state','committed','billed_bytes')}))

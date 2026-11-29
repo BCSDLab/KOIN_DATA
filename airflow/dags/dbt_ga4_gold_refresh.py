@@ -21,7 +21,7 @@ def approval():
     return p
 
 
-def refresh(run_key, end_date):
+def refresh(run_key=None, end_date=None, drain=False):
     p=approval()
     if p is None:raise ValueError('Gold refresh approval removed after DAG parse')
     # This package is pinned and reviewed during deployment. No Git pull or pip
@@ -38,9 +38,17 @@ def refresh(run_key, end_date):
     if layout not in ('four_table_v1','two_table_v1') or (layout=='two_table_v1' and p.get('services_enabled') is not True):
         raise ValueError('Invalid Gold storage layout approval')
     env['KOIN_DATA_GOLD_STORAGE_LAYOUT']=layout
-    subprocess.run(['/home/airflow/dbt-venv/bin/python',str(script),
-        '--state-dir','/opt/airflow/logs/gold-refresh','--run-key',run_key,
-        '--end-date',end_date,'--max-bytes',str(p['max_bytes']),'--execute'],check=True,env=env)
+    waiting=p.get('input_wait_enabled') is True
+    if drain and not waiting:raise ValueError('Gold follow-up is not enabled')
+    if waiting:script=script.with_name('gold_input_readiness.py')
+    command=['/home/airflow/dbt-venv/bin/python',str(script),'--state-dir','/opt/airflow/logs/gold-refresh','--max-bytes',str(p['max_bytes']),'--execute']
+    command+=['--drain'] if drain else ['--run-key',run_key,'--end-date',end_date]
+    result=subprocess.run(command,check=not waiting,env=env)
+    if waiting and result.returncode==75:
+        from airflow.exceptions import AirflowSkipException
+        raise AirflowSkipException('Gold 입력 대기: 기존 정상본 유지, 후속 DAG에서 다시 확인합니다.')
+    if waiting and result.returncode:
+        raise subprocess.CalledProcessError(result.returncode,command)
 
 
 def attach(dag, end_date):
