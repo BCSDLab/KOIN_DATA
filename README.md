@@ -197,11 +197,12 @@ docker compose run --rm dbt run
 
 ### Production Silver V2/User rollout
 
-Production uses `KOIN_DATA_SILVER_PROD_MODE=parallel` after both new models have
+Production uses `KOIN_DATA_SILVER_PROD_MODE=v2_only` after both new models have
 been initialized and validated against `kap-chat.analytics_432041405`.
 `KOIN_DATA_SILVER_V2_ONLY` remains false. Explicit source-contract JSON and
 `KOIN_DATA_SILVER_PROD_BOOTSTRAP_EVIDENCE` are required; see `.env.example`.
-Daily keeps legacy `silver_events` alongside V2/User; monthly selects V2/User.
+Daily and monthly select only `silver_events_v2` and `silver__users`.
+The legacy `silver_events` table has been retired; its historical Airflow runs remain.
 Crons and date windows remain unchanged. All dbt tasks use the one-slot
 `koin_prod_silver_writes` pool, including manual runs. Pause both DAGs and wait
 for in-flight tasks before any direct SQL repair; the pool does not lock CLI jobs.
@@ -221,4 +222,6 @@ Do not change legacy consumers or enable new logging/Gold flags during this roll
 
 현행 서비스 관측과 홈 진입 분류는 [서비스 관측 Gold](docs/gold_service_scope.md)를 참고합니다.
 
-Gold 저장 구조를 원래 두 테이블로 통합하는 45/20 계약과 전환 조건은 [Gold 두 테이블 통합](docs/gold_two_table_migration.md)을 참고합니다. 전환은 기본 비활성이며 병합만으로 운영 테이블을 바꾸지 않습니다.
+현행 Gold는 사용자 45열·집계 20열의 물리 테이블 2개와 조회 뷰 4개입니다. Stage·Production 모두 `two_table_v1`으로 전환됐으며 사용자 테이블의 `service_activity` 배열에 서비스 기록을 저장합니다. [Gold 두 테이블 통합](docs/gold_two_table_migration.md)에 현재 계약과 이행 이력을 정리했습니다. 공식 퍼널·리텐션 검증 대기 정책은 유지합니다.
+
+매일09시 Silver 검사 뒤 같은 DAG의 Gold 완료를 확인하는 운영 연결과 입력 대기·기존 Job 처리 정책은 [Gold 자동 갱신](docs/gold_auto_refresh.md)에 설명되어 있습니다. 운영 연결은 반영됐으며, 새 코드의 첫 예약 실행 완료는 배포 후 별도로 확인합니다.

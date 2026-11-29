@@ -50,7 +50,7 @@ class AirflowEnvironmentTests(unittest.TestCase):
         import os
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'airflow/dags'))
         import dbt_ga4_gold_refresh as module
-        with patch.object(module,'approval',return_value={'max_bytes':1024**3}), patch.object(module.subprocess,'run') as run, patch.dict(os.environ,{'PYTHONPATH':'/opt/airflow/dags'}):
+        with patch.object(module,'approval',return_value={'project':'kap-chat','max_bytes':1024**3}), patch.object(module.subprocess,'run') as run, patch.dict(os.environ,{'PYTHONPATH':'/opt/airflow/dags'}):
             module.refresh('one','20261127')
             self.assertNotIn('PYTHONPATH',run.call_args.kwargs['env'])
             self.assertIn('PYTHONPATH',os.environ)

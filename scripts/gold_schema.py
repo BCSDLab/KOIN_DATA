@@ -43,7 +43,7 @@ def schema_sql():
         statements.append(
             f'CREATE TABLE IF NOT EXISTS `koin-stage-438512.gold.{name}` (\n  {fields}\n)\n'
             f'PARTITION BY {partition}\nCLUSTER BY {", ".join(clusters)}\n'
-            "OPTIONS(description='Gold 44/20 new logging v1; structure created independently of data validation');"
+            "OPTIONS(description='Gold candidate schema; final storage contract and data validation are checked separately');"
         )
     return '\n\n'.join(statements) + '\n'
 
@@ -51,7 +51,7 @@ def schema_sql():
 if __name__ == '__main__':
     print(schema_sql())
 
-# 두 테이블 전환은 명시적 이행 후에만 활성화한다. 기존 44/20 기본 계약은 유지한다.
+# 두 테이블 전환은 명시적 이행 후에만 활성화한다. 이전 기본 후보의 호환 계약은 유지하며 현행 공개 구조는 45/20이다.
 SERVICE_ACTIVITY_FIELDS = [
     ('reporting_service_key','STRING'), ('service_label','STRING'),
     ('event_cnt_day','INT64'), ('entry_event_cnt_day','INT64'), ('core_action_cnt_day','INT64'),

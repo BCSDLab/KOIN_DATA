@@ -60,7 +60,7 @@ LEFT JOIN activity a ON a.event_dt=day AND a.reporting_service_key=c.reporting_s
  AND a.build_id=c.build_id AND a.platform_dominant=p.platform_dominant"""
 
 def validate_target_schema(name, actual, compiled):
-    # 기본 SQL은 44/20, 최종 서비스 포장은 45/20이다. 개별 dbt 공개는 기존대로 금지한다.
+    # 기본 후보에 서비스 배열을 포장한 현행 저장 구조는 45/20이다. 개별 dbt 공개는 기존대로 금지한다.
     if name!='mart_kpi_user_daily':
         if list(actual)!=list(compiled):raise ValueError('Target schema changed')
         return
