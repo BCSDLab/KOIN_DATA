@@ -10,7 +10,7 @@ from gold_service_extension import extend_sql
 class TwoTableTests(unittest.TestCase):
  def setUp(self):self.p=contract('2026-11-27','2026-11-28T14:46:53+00:00','two-table-fixture','two_table_v1')
  def test_schema_extension_preserves_base(self):
-  self.assertEqual(TWO_TABLE_USER_COLUMNS[:-1],USER_COLUMNS);self.assertEqual(len(TWO_TABLE_USER_COLUMNS),45)
+  self.assertEqual(TWO_TABLE_USER_COLUMNS[:-2],USER_COLUMNS);self.assertEqual(len(TWO_TABLE_USER_COLUMNS),46)
   self.assertEqual(len(tables_for_layout('two_table_v1')['mart_service_metrics_daily'][0]),20)
  def test_unknown_layout_blocked(self):
   with self.assertRaises(ValueError):tables_for_layout('typo')
@@ -37,9 +37,12 @@ class TwoTableTests(unittest.TestCase):
   base=[F(name='base')]
   children=[F(name=n,field_type=(t[6:-1] if t.startswith('ARRAY<') else t),mode=('REPEATED' if t.startswith('ARRAY<') else 'NULLABLE')) for n,t in SERVICE_ACTIVITY_FIELDS]
   extra=F(name='service_activity',field_type='RECORD',mode='REPEATED',fields=children)
-  validate_target_schema('mart_kpi_user_daily',base+[extra],base)
+  leaf=lambda n,t,m='NULLABLE':F(name=n,field_type=t,mode=m,fields=[])
+  svc=leaf('services','RECORD','REPEATED');svc.fields=[leaf('reporting_service_key','STRING')]+[leaf(n,'INTEGER') for n in ['event_cnt_day','entry_event_cnt_day','core_action_cnt_day','session_cnt_day','engagement_msec_day']]
+  platform=leaf('platform_activity','RECORD','REPEATED');platform.fields=[leaf('platform','STRING')]+[leaf(n,'INTEGER') for n in ['event_cnt_day','entry_event_cnt_day','core_action_cnt_day','session_cnt_day','engagement_msec_day']]+[leaf('session_keys','STRING','REPEATED'),svc]
+  validate_target_schema('mart_kpi_user_daily',base+[extra,platform],base)
   extra.fields=children[:-1]
-  with self.assertRaises(ValueError):validate_target_schema('mart_kpi_user_daily',base+[extra],base)
+  with self.assertRaises(ValueError):validate_target_schema('mart_kpi_user_daily',base+[extra,platform],base)
  def test_airflow_does_not_inherit_two_table_mode(self):
   import os
   sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'airflow/dags'))

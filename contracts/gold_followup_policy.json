@@ -1,0 +1,9 @@
+{
+  "version": "platform_service_observation_v1",
+  "spec_revision": "c11f07d9b89ed4fa465dcc704b11c6baa19f4037",
+  "activity_basis": "current_contract_any_event_diagnostic",
+  "service_nonreturn_definition_approved": false,
+  "service_nonreturn_candidate": "same_service_next_calendar_week",
+  "formal_publication_verified": false,
+  "curve_minimum_cohort_users": 30
+}
