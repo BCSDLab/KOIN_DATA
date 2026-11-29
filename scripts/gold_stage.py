@@ -4,6 +4,7 @@ No BigQuery writes are performed by this utility. SQL must be inspected and
 executed as one script after all input-contract gates pass.
 """
 import argparse
+from contextlib import contextmanager
 import datetime as dt
 import json
 import hashlib
@@ -128,6 +129,18 @@ def validate_contract(p, publish=False):
             raise ValueError('Snapshot range exceeds complete interval')
 
 
+@contextmanager
+def compiler_environment(env):
+    """Stage-only offline compilation must not change the caller's source scope."""
+    original = dict(os.environ)
+    try:
+        os.environ.update(env)
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(original)
+
+
 def compile_models(p, dbt, target, offline=False):
     validate_contract(p)
     env = dict(os.environ)
@@ -148,22 +161,22 @@ def compile_models(p, dbt, target, offline=False):
         from dbt.flags import get_flags
         from dbt.config.runtime import RuntimeConfig
         from dbt.compilation import Compiler
-        os.environ.update(env)
-        parsed = dbtRunner().invoke(['--no-use-colors', 'parse'] + options)
-        if not parsed.success:
-            raise RuntimeError('dbt parse failed')
-        manifest_object = parsed.result
-        config = RuntimeConfig.from_args(get_flags())
-        compiler = Compiler(config)
-        for node in manifest_object.nodes.values():
-            generic = (node.resource_type=='test' and getattr(node, 'test_metadata', None)
-                       and set(node.depends_on.nodes) & {'model.koin_data.'+n for n in TABLES})
-            if node.name in TABLES or 'gold_44_20' in node.tags or 'gold_44_20_fixture' in node.tags or generic:
-                compiled = compiler.compile_node(node, manifest_object)
-                if generic:
-                    path = compiled_path(target, 'generic:'+node.name)
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(compiled.compiled_code)
+        with compiler_environment(env):
+            parsed = dbtRunner().invoke(['--no-use-colors', 'parse'] + options)
+            if not parsed.success:
+                raise RuntimeError('dbt parse failed')
+            manifest_object = parsed.result
+            config = RuntimeConfig.from_args(get_flags())
+            compiler = Compiler(config)
+            for node in manifest_object.nodes.values():
+                generic = (node.resource_type=='test' and getattr(node, 'test_metadata', None)
+                           and set(node.depends_on.nodes) & {'model.koin_data.'+n for n in TABLES})
+                if node.name in TABLES or 'gold_44_20' in node.tags or 'gold_44_20_fixture' in node.tags or generic:
+                    compiled = compiler.compile_node(node, manifest_object)
+                    if generic:
+                        path = compiled_path(target, 'generic:'+node.name)
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text(compiled.compiled_code)
     else:
         subprocess.run(base + ['parse'] + options, check=True, env=env)
         subprocess.run(base + ['compile', '--no-introspect', '--select', 'tag:gold_44_20'] + options,
