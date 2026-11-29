@@ -62,7 +62,13 @@ SERVICE_ACTIVITY_FIELDS = [
     ('history_start_dt','DATE'), ('history_end_dt','DATE'), ('logging_spec_revision','STRING'),
 ]
 SERVICE_ACTIVITY_TYPE = 'ARRAY<STRUCT<' + ', '.join(n+' '+t for n,t in SERVICE_ACTIVITY_FIELDS) + '>>'
-TWO_TABLE_USER_COLUMNS = USER_COLUMNS + [('service_activity', SERVICE_ACTIVITY_TYPE)]
+PLATFORM_SERVICE_TYPE = 'ARRAY<STRUCT<reporting_service_key STRING, event_cnt_day INT64, entry_event_cnt_day INT64, core_action_cnt_day INT64, session_cnt_day INT64, engagement_msec_day INT64>>'
+PLATFORM_ACTIVITY_FIELDS = [
+    ('platform','STRING'),('event_cnt_day','INT64'),('entry_event_cnt_day','INT64'),('core_action_cnt_day','INT64'),
+    ('session_cnt_day','INT64'),('engagement_msec_day','INT64'),('session_keys','ARRAY<STRING>'),('services',PLATFORM_SERVICE_TYPE),
+]
+PLATFORM_ACTIVITY_TYPE = 'ARRAY<STRUCT<' + ', '.join(n+' '+t for n,t in PLATFORM_ACTIVITY_FIELDS) + '>>'
+TWO_TABLE_USER_COLUMNS = USER_COLUMNS + [('service_activity', SERVICE_ACTIVITY_TYPE),('platform_activity', PLATFORM_ACTIVITY_TYPE)]
 
 def tables_for_layout(layout='four_table_v1'):
     if layout not in ('four_table_v1','two_table_v1'):
