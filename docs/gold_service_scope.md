@@ -1,20 +1,20 @@
 # 현행 서비스 관측 Gold와 홈 로깅 소유 서비스
 
-사용자의 전체 서비스 분석 및 홈 로깅 분할 요청에 따라 기존 사용자 Gold 44열과
-집계 Gold 20열을 유지하면서 서비스 관측 구조를 추가한다. 기준 명세는
+현행 저장 계약은 사용자 Gold 45열과 집계 Gold 20열의 물리 테이블 2개다.
+Stage·Production 모두 동일한 `two_table_v1` 저장 구조를 사용한다. 기준 명세는
 KOIN_DATA_LOGGING `c11f07d9b89ed4fa465dcc704b11c6baa19f4037`이다.
 
-## 추가 구조
+## 서비스 기록과 조회 구조
 
-- `gold.mart_service_user_daily`: 날짜 × 기기·브라우저 식별자 × 보고 서비스별 20열.
-- `gold.dim_logging_services`: 현행 보고 서비스·공통 기능 목록 13열.
-- `gold.vw_service_usage_daily`: 카탈로그와 서비스 관측값을 연결하는 Gold 조회 뷰.
-  미관측 서비스의 사용자·이벤트 값은 NULL이며 가짜 사용자 행을 만들지 않는다.
+- `gold.mart_kpi_user_daily`: 날짜 × 사용자, 서비스 기록은 `service_activity` 배열에 저장한다.
+- `gold.mart_service_metrics_daily`: 리텐션·이탈·퍼널 집계 계약을 저장한다.
+- `gold.vw_service_usage_daily`: 사용자 배열을 펼쳐 서비스별 조회에 사용한다.
+- 서비스 목록은 고정된 GitHub 계약과 배치 정보로 구성한다. 이전 서비스 사실·목록 보조 테이블은 삭제됐다.
 
-추가 집계는 같은 스냅샷의 Silver Event를 직접 읽는다. 기존 사용자·집계 Gold와
-추가 두 대상의 후보를 검증한 뒤 같은 트랜잭션에 반영하고, 중복 개수를 포함한 전체
-내용을 비교한다. 뷰는 Gold 데이터의 조회 형태이며 Superset Virtual Dataset은 사용하지 않는다.
-`services_enabled=true`인 운영 승인 설정에서만 추가 집계를 실행한다.
+Gold 후보는 동일한 Silver Event/User 스냅샷에서 계산하고 검증한 뒤 두 테이블을
+같은 트랜잭션으로 반영한다. 조회 뷰 4개는 BI 계층이며 추가 물리 Gold 테이블이 아니다.
+미관측 서비스의 활동값은 NULL이며 가짜 사용자 행을 만들지 않는다.
+`services_enabled=true`, `storage_layout=two_table_v1`인 승인 설정에서 실행한다.
 
 ## 소유 서비스 규칙
 
@@ -51,7 +51,7 @@ GitHub 문서 폴더와 Silver의 논리 서비스는 같지 않을 수 있다. 
 
 - 서비스 최초 관측일은 입력 구간 안에서 관측한 날짜다. 최초 사용 이력 검증은 false이며
   신규/기존 서비스 사용자로 임의 분리하지 않는다.
-- 퍼널은 기존에 정의된 여섯 경로의 검증 상태만 관리한다. 다른 서비스에 임의 단계를 만들지 않는다.
+- 공식 퍼널 검증은 보류한다. 현행 서비스별 관측 경로는 `gold_funnel_steps.json`에 정의하며, 명세 미확정 단계를 임의로 채우지 않는다.
 - 기존 20열 집계의 리텐션·이탈 계산 범위는 별도 보완 대상이다. 전체 서비스 선택 목록이
   생겼다고 모든 서비스의 공식 리텐션·전환율을 계산할 수 있는 것은 아니다.
 - 검증되지 않은 리텐션 분자는 NULL, 완료 판정은 false를 유지한다.
@@ -65,4 +65,6 @@ GitHub 문서 폴더와 Silver의 논리 서비스는 같지 않을 수 있다. 
 
 ## 현행 서비스 진입 퍼널·재관측 진단 연결
 
-`gold_funnel_steps.json`의 17경로·46단계와 `gold_reporting_extension.py`를 기존 후보 계산에 연결한다. 새 경로는 기존 사용자44열의 배열에 버전을 분리해 추가하며 진단 집계는 기존20열을 유지한다. 추가 metric_type은 `observed_contract_retention_daily/weekly`, service_name은 `reporting:<키>`다. 공식 Entry 리텐션으로 간주하지 않으며 분자·완료·그래프 비율을 공개하지 않는다. 세부 정의와 미완료 조건은 `gold_funnel_steps.md`를 따른다.
+`gold_funnel_steps.json`의 17경로·46단계와 `gold_reporting_extension.py`를 기존 후보 계산에 연결한다. 새 경로는 사용자 Gold 45열 안의 `funnel_session_facts` 배열에 버전을 분리해 추가하며 진단 집계는 기존20열을 유지한다. 추가 metric_type은 `observed_contract_retention_daily/weekly`, service_name은 `reporting:<키>`다. 공식 Entry 리텐션으로 간주하지 않으며 분자·완료·그래프 비율을 공개하지 않는다. 세부 정의와 미완료 조건은 `gold_funnel_steps.md`를 따른다.
+
+서비스별 이용 사용자 수·DAU와 서비스 필터에서는 요청에 따라 홈을 제외한다. 저장된 홈 활동 사실은 보존하며 실제 메인 방문으로 해석하지 않는다.
