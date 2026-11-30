@@ -18,21 +18,6 @@ class AirflowInputWaitTests(unittest.TestCase):
  def test_real_failure_not_silently_skipped(self):
   with patch.object(m,'approval',return_value=self.cfg()),patch.object(m.subprocess,'run',return_value=N(returncode=1)):
    with self.assertRaises(m.subprocess.CalledProcessError):m.refresh('daily','20261128')
-class TriggerAttachmentTests(unittest.TestCase):
- def test_silver_leaves_trigger_one_gold_dag_without_waiting(self):
-  class Dag:
-   def __init__(self):self.tasks=[];self.leaves=[]
-   def __enter__(self):return self
-   def __exit__(self,*args):pass
-  class Leaf:
-   def __init__(self,name):self.name=name
-   def __rshift__(self,task):task.parents.append(self.name)
-  class Trigger:
-   def __init__(self,**kwargs):self.kwargs=kwargs;self.parents=[];dag.tasks.append(self)
-  dag=Dag();dag.leaves=[Leaf('silver_user_done'),Leaf('silver_event_done')]
-  fake=types.ModuleType('airflow.providers.standard.operators.trigger_dagrun');fake.TriggerDagRunOperator=Trigger
-  with patch.object(m,'approval',return_value={'input_wait_enabled':True,'project':'kap-chat'}),patch.dict(sys.modules,{'airflow.providers.standard.operators.trigger_dagrun':fake}):m.attach(dag,'20261128')
-  self.assertEqual(len(dag.tasks),1);t=dag.tasks[0];self.assertEqual(t.parents,['silver_user_done','silver_event_done']);self.assertEqual(t.kwargs['task_id'],'trigger_gold_refresh');self.assertEqual(t.kwargs['trigger_dag_id'],'dbt_ga4_gold_followup');self.assertFalse(t.kwargs['wait_for_completion']);self.assertTrue(t.kwargs['skip_when_already_exists']);self.assertEqual(t.kwargs['trigger_rule'],'all_success')
  def test_source_request_and_pending_drain_are_sent_together(self):
   cfg={'project':'kap-chat','max_bytes':1024**3,'services_enabled':True,'storage_layout':'two_table_v1','input_wait_enabled':True}
   with patch.object(m,'approval',return_value=cfg),patch.object(m.subprocess,'run',return_value=N(returncode=0)) as run:
@@ -55,8 +40,18 @@ class InlineCompletionTests(unittest.TestCase):
    def __rshift__(self,t):t.parents.append(self.name)
   class Sensor:
    def __init__(self,**kw):self.kwargs=kw;self.parents=[];dag.tasks.append(self)
-  dag=Dag();dag.leaves=[Leaf('users_test'),Leaf('events_test')]
   fake=types.ModuleType('airflow.providers.standard.sensors.python');fake.PythonSensor=Sensor
-  cfg={'project':'kap-chat','input_wait_enabled':True,'orchestration_mode':'inline_after_silver'}
-  with patch.object(m,'approval',return_value=cfg),patch.dict(sys.modules,{'airflow.providers.standard.sensors.python':fake}):m.attach(dag,'20261128')
-  t=dag.tasks[0];self.assertEqual(t.parents,['users_test','events_test']);self.assertEqual(t.kwargs['mode'],'reschedule');self.assertEqual(t.kwargs['task_id'],'refresh_provisional_gold');self.assertFalse(t.kwargs['soft_fail']);self.assertEqual(t.kwargs['timeout'],18*60*60);self.assertTrue(t.kwargs['op_kwargs']['wait_for_input'])
+  for mode in ({},{'orchestration_mode':'inline_after_silver'}):
+   with self.subTest(mode=mode):
+    dag=Dag();dag.leaves=[Leaf('users_test'),Leaf('events_test')]
+    cfg={'project':'kap-chat','input_wait_enabled':True,**mode}
+    with patch.object(m,'approval',return_value=cfg),patch.dict(sys.modules,{'airflow.providers.standard.sensors.python':fake}):m.attach(dag,'20261128')
+    self.assertEqual(len(dag.tasks),1)
+    task=dag.tasks[0]
+    self.assertEqual(task.parents,['users_test','events_test'])
+    self.assertEqual(task.kwargs['mode'],'reschedule')
+    self.assertEqual(task.kwargs['task_id'],'refresh_provisional_gold')
+    self.assertEqual(task.kwargs['task_display_name'],'refresh_gold')
+    self.assertFalse(task.kwargs['soft_fail'])
+    self.assertEqual(task.kwargs['timeout'],18*60*60)
+    self.assertTrue(task.kwargs['op_kwargs']['wait_for_input'])

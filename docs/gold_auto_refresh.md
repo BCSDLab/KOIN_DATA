@@ -1,23 +1,24 @@
 # Gold 자동 갱신
 
-목표는 매일09:00 KST `dbt_ga4_daily` 시작 → 기존 Silver 실행·검사 성공 → 같은 DAG의 마지막 Gold 작업 성공이다. Gold46/20 두 테이블과 잠정 지표 정책은 유지한다. Stage 검증 후 2026-11-29 운영 일별 DAG(v24)에 직접 연결을 반영했다. 다음 새 예약 실행은 2026-11-30 09:00 KST이며 이 첫 예약 실행의 완료까지 관측한 것은 아니다.
+매일 09:00 KST에 `dbt_ga4_daily`가 시작한다. Silver 적재와 검사가 성공하면 같은 DAG에서 Gold 두 테이블을 갱신한다.
 
 ## 같은 일별 DAG에서 완료 확인
 
-승인 파일에 `input_wait_enabled=true`, `orchestration_mode=inline_after_silver`를 명시하면 모든 기존 Silver leaf 뒤에 PythonSensor `refresh_provisional_gold`가 붙는다. Gold가 끝나기 전 일별 DAG가 성공으로 종료되지 않는다. 운영의 월별 DAG는 원래 Gold 작업이 없으므로 기존 Silver 보정 전용 흐름을 유지한다. 일별·월별 Silver 모델·검사·조회범위·09시/월별 일정은 변경하지 않는다.
+승인 파일에 `input_wait_enabled=true`를 설정하면 모든 Silver 말단 작업이 성공한 뒤 PythonSensor가 동작한다. Airflow 표시 이름은 `refresh_gold`이며 기존 작업 ID는 `refresh_provisional_gold`다. 운영 월별 DAG는 Silver 보정을 담당한다.
 
 - 입력 준비: 고정 Event/User 스냅샷의 키·결합·D0·날짜·스키마를 검증하고 두 Gold를 한 트랜잭션에서 반영한다.
 - 같은 입력이 이미 반영됨: covered로 확인하고 추가 계산 없이 성공한다.
-- 정규 원천 또는 Silver 대상 날짜 미준비: 종료코드75를 Sensor의False로 처리한다. `mode=reschedule`,15분 간격이며 대기 중pool슬롯을반환한다. 미도착을skipped/성공으로 표시하지 않는다.
+- 일별 예약 실행에서 전날 입력이 늦으면 정규 원천이 존재하는 최신 Silver 날짜까지 반영하거나 기존 배치를 재사용한다.
+- 사용 가능한 입력이 아직 없으면 종료 코드 75를 Sensor의 False로 처리한다. `mode=reschedule`로 15분 뒤 다시 확인한다.
 - 대기 제한: 운영은18시간, soft_fail=false다. 시간제한이면 DAG는 성공이 아니다. 정상09시시작 기준 다음03시까지이며 무기한 대기로 다음날 실행을 계속 막지 않기 위한 제한이다.
 - 앞 단계 실패: Gold는 실행되지 않는다.
 - 다른 오래된 요청이 처리됐더라도 이번 부모 요청이미완료이면False/대기로 유지한다. 반대로 현재 요청이완료됐고 무관한미래요청만대기면 현재부모는완료로판단할수있다.
 
-`dbt_ga4_gold_followup`은 직접 연결 모드에서 수동 복구용이며 별도시간표가없고paused유지한다. Silver가 실제로 갱신되지 않으면 Gold가 Silver를 대신 재적재하지 않는다. Stage의 Silver중지 상태를 Gold연결작업에서 임의해제하지 않는다.
+별도 Gold 후속 DAG는 운영 일별 흐름에서 제거했다. 수동 복구에는 기존 Gold 입력 확인 스크립트를 사용한다.
 
 ## 기존 모드와의 호환
 
-새mode가없는input-wait승인은이전별도GoldDAG호출경로를유지한다. input-wait미승인환경은기존PythonOperator경로를유지한다. 운영전환시파일복사뿐아니라명시적mode설정과실제DAG그래프검사가필요하다. Stage성공만으로운영배포를자동승인하지않는다.
+입력 대기가 승인된 환경은 명시적으로 `orchestration_mode=inline_after_silver`를 지정하거나 기본값을 사용한다. 입력 대기가 승인되지 않은 환경은 기존 PythonOperator 경로를 사용한다.
 
 ## 입력·저장 계약
 
