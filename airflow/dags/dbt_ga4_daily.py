@@ -46,7 +46,7 @@ dbt_ga4_daily = DbtDag(
         "retries": 1,
         "retry_delay": timedelta(minutes=5),
     },
-    tags=["dbt", "ga4", "silver", "daily"],
+    tags=["dbt", "ga4", "silver", "gold", "daily"],
     doc_md=__doc__,
 )
 
