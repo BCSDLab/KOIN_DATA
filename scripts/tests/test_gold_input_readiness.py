@@ -57,6 +57,21 @@ class QueueTests(unittest.TestCase):
   run=Mock();code=process_request(Client(daily=False),self.root,self.req,self.path,runner=run,now=SNAP);self.assertEqual(code,WAIT);run.assert_not_called();self.assertNotIn('attempt',self.req)
  def test_ready_uses_new_key_and_verified_snapshot(self):
   run=Mock();process_request(Client(),self.root,self.req,self.path,runner=run,now=SNAP);a=run.call_args.args[0];self.assertEqual(a.snapshot_at,SNAP);self.assertNotEqual(a.run_key,self.req['run_key']);self.assertEqual(self.req['status'],'committed')
+ def test_available_date_is_published_once_and_next_request_reuses_it(self):
+  client=Client(latest='2026-11-27',target=0)
+  run=Mock()
+  def get_table(name):
+   if name.endswith('events_20261128'):raise Missing()
+   return N(etag=name,modified=TIME)
+  with patch.object(client,'get_table',side_effect=get_table):
+   self.assertEqual(process_request(client,self.root,self.req,self.path,runner=run,now=SNAP,accept_available_date=True),0)
+   self.assertEqual(run.call_args.args[0].end_date,'2026-11-27')
+   self.assertTrue(self.req['observation']['requested_date_pending'])
+   client.gold_snap=TIME
+   next_req={'run_key':'daily:next','requested_end_date':'2026-11-28','max_bytes':1024**3,'status':'waiting_input'}
+   self.assertEqual(process_request(client,self.root,next_req,self.root/'pending/two.json',runner=run,now=SNAP,accept_available_date=True),0)
+   self.assertEqual(next_req['status'],'covered')
+   run.assert_called_once()
  def test_unknown_attempt_never_automatically_replaced(self):
   run=Mock(side_effect=TimeoutError('unknown'))
   with self.assertRaises(TimeoutError):process_request(Client(),self.root,self.req,self.path,runner=run,now=SNAP)

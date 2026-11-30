@@ -9,30 +9,40 @@ WAIT=75
 KST=dt.timezone(dt.timedelta(hours=9))
 def stamp():return dt.datetime.now(dt.timezone.utc).isoformat()
 def normalize(value):return dt.date.fromisoformat(value).isoformat()
-def probe_inputs(client,end_date,snapshot,config=None,previous=None):
+def probe_inputs(client,end_date,snapshot,config=None,previous=None,*,accept_available_date=False):
     end=normalize(end_date);now=dt.datetime.fromisoformat(snapshot.replace('Z','+00:00'))
     if now.tzinfo is None or end<START or end>=now.astimezone(KST).date().isoformat():raise ValueError('Invalid Gold input date')
     source_project=os.environ.get('KOIN_DATA_GA4_PROJECT',PROD)
     source_dataset=os.environ.get('KOIN_DATA_GA4_DATASET','analytics_432041405')
     if (source_project,source_dataset) not in (('kap-chat','analytics_432041405'),('koin-stage-438512','analytics_427218788')):raise ValueError('Unsupported Gold source metadata scope')
-    daily=f'{source_project}.{source_dataset}.events_'+end.replace('-','')
+    def daily_exists(day):
+        try:client.get_table(f'{source_project}.{source_dataset}.events_'+day.replace('-',''))
+        except Exception as exc:
+            if getattr(exc,'code',None)!=404:raise
+            return False
+        return True
+
     result={'snapshot_at':snapshot,'requested_end_date':end,'status':'waiting_input'}
-    try:client.get_table(daily)
-    except Exception as exc:
-        if getattr(exc,'code',None)!=404:raise
+    requested_daily_exists=daily_exists(end)
+    if not requested_daily_exists and not accept_available_date:
         return dict(result,reason='daily_export_missing')
     events=client.get_table(PROD+'.silver.silver_events_v2');users=client.get_table(PROD+'.silver.silver__users')
     signature=hashlib.sha256((events.etag+'|'+users.etag).encode()).hexdigest()
     result['source_signature']=signature
-    if previous and previous.get('source_signature')==signature and previous.get('reason') in ('silver_not_ready','silver_target_missing'):
+    if not accept_available_date and previous and previous.get('source_signature')==signature and previous.get('reason') in ('silver_not_ready','silver_target_missing'):
         return dict(previous,snapshot_at=snapshot,cached=True)
     sql=f"SELECT MAX(event_dt) latest_dt,COUNTIF(event_dt=DATE '{end}') target_rows FROM `{PROD}.silver.silver_events_v2` FOR SYSTEM_TIME AS OF TIMESTAMP('{snapshot}') WHERE event_dt>=DATE '{START}'"
     row=dict(next(iter(client.query(sql,job_config=config).result(timeout=120))))
     latest=row['latest_dt'].isoformat() if row['latest_dt'] else None
     result.update(latest_silver_dt=latest,target_rows=row['target_rows'])
-    if latest is None or latest<end:return dict(result,reason='silver_not_ready')
+    if latest is None:return dict(result,reason='silver_not_ready')
     if latest>=now.astimezone(KST).date().isoformat():raise ValueError('Silver contains current/future dates; do not publish')
-    if row['target_rows']==0:return dict(result,reason='silver_target_missing')
+    if latest<end:
+        if not accept_available_date:return dict(result,reason='silver_not_ready')
+        if not daily_exists(latest):return dict(result,reason='available_daily_export_missing')
+        result.update(requested_date_pending=True)
+    elif not requested_daily_exists:return dict(result,reason='daily_export_missing')
+    elif row['target_rows']==0:return dict(result,reason='silver_target_missing')
     # The same frozen snapshot is used by the actual candidate calculation.
     if (events.etag,users.etag)!=(client.get_table(PROD+'.silver.silver_events_v2').etag,client.get_table(PROD+'.silver.silver__users').etag):
         return dict(result,reason='silver_changed_during_probe')
@@ -66,12 +76,12 @@ def reconcile_jobs(client,state_dir):
                 state['safe_prepublication_failure']=True;save(path,state);continue
         raise RuntimeError('Failed Job needs commit reconciliation: '+job.job_id)
 
-def process_request(client,state_dir,request,request_path,config=None,runner=run,now=None):
+def process_request(client,state_dir,request,request_path,config=None,runner=run,now=None,*,accept_available_date=False):
     if request['status'] in ('committed','covered'):return 0
     if request['status']=='needs_review':raise RuntimeError('Existing attempt needs review; do not create a new Job')
     attempt=request.get('attempt')
     if not attempt:
-        observation=probe_inputs(client,request['requested_end_date'],now or stamp(),config,request.get('observation'))
+        observation=probe_inputs(client,request['requested_end_date'],now or stamp(),config,request.get('observation'),accept_available_date=accept_available_date)
         request.update(observation=observation,checked_at=stamp());save(request_path,request)
         if observation['status']=='waiting_input':request['status']='waiting_input';save(request_path,request);return WAIT
         reconcile_jobs(client,state_dir)
@@ -89,11 +99,16 @@ def process_request(client,state_dir,request,request_path,config=None,runner=run
     request.update(status='committed',completed_at=stamp());save(request_path,request)
     return 0
 
+def request_file(pending,run_key):
+    key=hashlib.sha256(run_key.encode()).hexdigest()[:24]
+    return pending/(key+'.json')
+
+
 def request_paths(pending,run_key,end_date,max_bytes,drain):
     path=None
     if run_key or end_date:
         if not run_key or not end_date:raise ValueError('run-key and end-date required together')
-        key=hashlib.sha256(run_key.encode()).hexdigest()[:24];path=pending/(key+'.json')
+        path=request_file(pending,run_key)
         if not path.exists():save(path,{'version':1,'run_key':run_key,'requested_end_date':normalize(end_date),'max_bytes':max_bytes,'status':'waiting_input','created_at':stamp()})
         old=json.loads(path.read_text())
         if old['requested_end_date']!=normalize(end_date) or old['max_bytes']!=max_bytes:raise ValueError('Existing request changed')
@@ -104,8 +119,7 @@ def request_paths(pending,run_key,end_date,max_bytes,drain):
 def request_exit_code(pending,run_key,waiting,handled):
     # 다른 요청을 처리했어도 이번 부모 실행의 입력이 미완료면 성공으로 반환하지 않는다.
     if run_key:
-        key=hashlib.sha256(run_key.encode()).hexdigest()[:24]
-        current=json.loads((pending/(key+'.json')).read_text())
+        current=json.loads(request_file(pending,run_key).read_text())
         return 0 if current['status'] in ('committed','covered') else WAIT
     return WAIT if waiting and not handled else 0
 
@@ -129,10 +143,25 @@ def execute(args):
             request=json.loads(path.read_text())
             if request['status']=='needs_review':raise RuntimeError('Pending Gold attempt needs review; no new writes')
             if request['status'] in ('committed','covered'):continue
-            code=process_request(client,state_dir,request,path,config)
+            # Only the scheduled daily parent may finish at an earlier Silver date.
+            # Manual and queued recovery requests keep their original date requirements.
+            scheduled_daily=(args.drain and args.run_key==request['run_key']
+                             and args.run_key.startswith('dbt_ga4_daily:scheduled__'))
+            code=process_request(client,state_dir,request,path,config,accept_available_date=scheduled_daily)
             waiting+=code==WAIT;handled+=code==0
         code=request_exit_code(pending,args.run_key,waiting,handled)
-        print(json.dumps({'status':'waiting_input' if code==WAIT else 'checked','waiting_requests':waiting,'handled_requests':handled,'source_request_complete':code==0,'old_gold_preserved_when_waiting':True}))
+        current=json.loads(request_file(pending,args.run_key).read_text()) if args.run_key else {}
+        observation=current.get('observation',{})
+        partial=observation.get('requested_date_pending',False)
+        status='waiting_input' if code==WAIT else 'checked'
+        if code==0 and partial:
+            status='available_date_'+current['status']
+        print(json.dumps({'status':status,
+                          'waiting_requests':waiting,'handled_requests':handled,
+                          'source_request_complete':code==0 and not partial,
+                          'requested_end_date':current.get('requested_end_date'),
+                          'effective_end_date':observation.get('effective_end_date'),
+                          'old_gold_preserved_when_waiting':True}))
         return code
 
 def main():
