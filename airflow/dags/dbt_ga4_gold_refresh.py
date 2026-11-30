@@ -56,7 +56,7 @@ def refresh(run_key=None, end_date=None, drain=False, wait_for_input=False):
     if waiting and result.returncode==75:
         if wait_for_input:return False
         from airflow.exceptions import AirflowSkipException
-        raise AirflowSkipException('Gold 입력 대기: 기존 정상본 유지, 후속 DAG에서 다시 확인합니다.')
+        raise AirflowSkipException('Gold 입력 대기: 기존 정상본을 유지합니다.')
     if waiting and result.returncode:
         raise subprocess.CalledProcessError(result.returncode,command)
     return True
@@ -68,30 +68,26 @@ def writer_pool(p):
 def attach(dag, end_date):
     p=approval()
     if p is None:return
+    waiting=p.get('input_wait_enabled') is True
+    mode=p.get('orchestration_mode')
+    if mode not in (None,'inline_after_silver'):
+        raise ValueError('Gold refresh only supports inline_after_silver')
+    if mode=='inline_after_silver' and not waiting:
+        raise ValueError('Inline Gold requires readiness guard')
     leaves=list(dag.leaves)
     with dag:
-        if p.get('orchestration_mode')=='inline_after_silver':
-            if p.get('input_wait_enabled') is not True:raise ValueError('Inline Gold requires readiness guard')
+        if waiting:
             from airflow.providers.standard.sensors.python import PythonSensor
             # Silver 완료 뒤 같은 DAG에서 Gold까지 확인한다. 대기 중에는 pool을 반환한다.
             # 18시간 제한으로 다음 날 09시 DAG를 계속 막지 않는다. timeout은 성공이 아니다.
-            task=PythonSensor(task_id='refresh_provisional_gold',python_callable=refresh,
+            task=PythonSensor(task_id='refresh_provisional_gold',task_display_name='refresh_gold',python_callable=refresh,
                 op_kwargs={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date,
                            'drain':True,'wait_for_input':True},
                 mode='reschedule',poke_interval=900,timeout=18*60*60,soft_fail=False,
                 trigger_rule='all_success',retries=0,pool=writer_pool(p),pool_slots=1)
-        elif p.get('input_wait_enabled') is True:
-            from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
-            # 모든 Silver leaf 성공 후 호출만 한다. 계산은 Gold 전용 DAG 하나에서 수행한다.
-            # 같은 1-slot pool을 쓰므로 여기서 자식 완료를 기다리면 안 된다.
-            task=TriggerDagRunOperator(task_id='trigger_gold_refresh',trigger_dag_id='dbt_ga4_gold_followup',
-                trigger_run_id='gold__{{ dag.dag_id }}__{{ run_id }}',
-                conf={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date},
-                wait_for_completion=False,reset_dag_run=False,skip_when_already_exists=True,
-                trigger_rule='all_success',retries=0,pool=writer_pool(p),pool_slots=1)
         else:
             from airflow.providers.standard.operators.python import PythonOperator
-            task=PythonOperator(task_id='refresh_provisional_gold',python_callable=refresh,
+            task=PythonOperator(task_id='refresh_provisional_gold',task_display_name='refresh_gold',python_callable=refresh,
                 op_kwargs={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date},
                 retries=0,pool=writer_pool(p),pool_slots=1)
     for leaf in leaves:leaf >> task
