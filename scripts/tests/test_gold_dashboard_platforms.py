@@ -5,7 +5,10 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gold_dashboard_platforms import prepare, pending_cards
+from gold_dashboard_platforms import (
+    monthly_trend_chart, pending_cards, prepare, service_card_heights, service_churn_table_chart,
+    service_cohort_chart,
+)
 from gold_service_graphs import view_sql
 
 
@@ -62,6 +65,60 @@ class DashboardPlatformPlanTests(unittest.TestCase):
     def test_old_four_table_layout_does_not_require_platform_array(self):
         self.assertNotIn('platform_activity', view_sql('four_table_v1'))
         self.assertIn('platform_activity', view_sql('two_table_v1'))
+
+    def test_cohort_uses_contiguous_first_week_and_keeps_later_checkpoints(self):
+        chart = self.snapshot()['charts']['51']
+        update = service_cohort_chart(chart)
+        params = json.loads(update['params'])
+        query = json.loads(update['query_context'])['queries'][0]
+        self.assertEqual([m['label'] for m in params['metrics']],
+                         [*(f'D{n}' for n in range(8)), 'D14', 'D30'])
+        self.assertEqual(query['metrics'], params['metrics'])
+        self.assertEqual(query['filters'][-1], {
+            'col': 'period_n', 'op': 'IN', 'val': [*range(8), 14, 30],
+        })
+        self.assertEqual(params['adhoc_filters'][-1]['comparator'], query['filters'][-1]['val'])
+        self.assertIn('period_n=30 AND observation_window_available', params['metrics'][-1]['sqlExpression'])
+        self.assertEqual(view_sql('two_table_v1').count('ARRAY_CONCAT(GENERATE_ARRAY(0,14), [30])'), 3)
+
+    def test_service_churn_uses_native_table_with_null_eligibility(self):
+        forms = self.snapshot()['charts']
+        chart = forms['53']
+        params = json.loads(chart['params'])
+        params['adhoc_filters'] = [{'subject': 'graph_type', 'comparator': 'churn'},
+                                   {'subject': 'metric_ready', 'comparator': True}]
+        chart['params'] = json.dumps(params)
+        chart['query_context'] = json.dumps({'queries': [{'filters': [{'col': 'graph_type', 'val': 'churn'},
+                                                                      {'col': 'metric_ready', 'val': True}]}]})
+        template = forms['54']
+        template['params'] = json.dumps({'viz_type': 'table', 'show_cell_bars': True})
+        result = service_churn_table_chart(chart, template)
+        form = json.loads(result['params'])
+        self.assertEqual(result['viz_type'], 'table')
+        self.assertTrue(form['show_cell_bars'])
+        self.assertNotIn('metric_ready', [f['subject'] for f in form['adhoc_filters']])
+        self.assertIn('formal_publication_verified', form['metrics'][0]['sqlExpression'])
+
+    def test_six_service_cards_match_tallest_card(self):
+        layout = {str(cid): {'meta': {'chartId': cid, 'height': cid - 10, 'width': 6}}
+                  for cid in range(51, 57)}
+        layout['47'] = {'meta': {'chartId': 47, 'height': 21}}
+        result = json.loads(service_card_heights(json.dumps(layout)))
+        for cid in range(51, 57):
+            self.assertEqual(result[str(cid)]['meta'], {'chartId': cid, 'height': 46, 'width': 6})
+        self.assertEqual(result['47'], layout['47'])
+
+    def test_monthly_trend_preserves_time_range_and_uses_one_metric_per_day(self):
+        charts = self.snapshot()['charts']
+        response = monthly_trend_chart(charts['47'], charts['49'], 456,
+                                       'monthly_active_users', 'MAU')
+        params = json.loads(response['params'])
+        query = json.loads(response['query_context'])['queries'][0]
+        self.assertEqual(params['viz_type'], 'big_number')
+        self.assertTrue(params['show_trend_line'])
+        self.assertEqual(params['time_range'], '2026-11-25 : now')
+        self.assertEqual(query['columns'][0]['sqlExpression'], 'metric_dt')
+        self.assertEqual(query['metrics'][0]['sqlExpression'], 'MAX(monthly_active_users)')
 
 
 if __name__ == '__main__':

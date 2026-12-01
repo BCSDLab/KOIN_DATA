@@ -23,7 +23,7 @@ SELECT a.reporting_service_key,a.build_id,a.event_dt AS metric_dt,n AS period_n,
  IF(o.event_dt IS NOT NULL,COUNT(DISTINCT r.user_pseudo_id),NULL) AS observed_return_users,
  o.event_dt IS NOT NULL AS observation_window_available,
  CONCAT(a.service_label,' · ',CAST(a.event_dt AS STRING)) AS cohort_observation_label
-FROM active_days a CROSS JOIN UNNEST(GENERATE_ARRAY(0,14)) n
+FROM active_days a CROSS JOIN UNNEST(ARRAY_CONCAT(GENERATE_ARRAY(0,14), [30])) n
 LEFT JOIN observed_dates o ON o.event_dt=DATE_ADD(a.event_dt,INTERVAL n DAY)
 LEFT JOIN active_days r ON r.reporting_service_key=a.reporting_service_key AND r.build_id=a.build_id
  AND r.user_pseudo_id=a.user_pseudo_id AND r.event_dt=DATE_ADD(a.event_dt,INTERVAL n DAY)

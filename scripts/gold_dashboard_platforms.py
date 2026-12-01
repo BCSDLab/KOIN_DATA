@@ -8,6 +8,7 @@ import json
 
 from gold_dashboard_metrics import (
     cohort_cell, formal_kpi, dashboard_monthly_metric,
+    service_curve_rate, service_weekly_nonreturn_rate,
 )
 
 
@@ -22,6 +23,126 @@ def chart_update(chart, params, context):
     context['force'] = True
     return {'params': json.dumps(params, ensure_ascii=False),
             'query_context': json.dumps(context, ensure_ascii=False)}
+
+
+def service_cohort_chart(chart):
+    params = json.loads(chart['params'])
+    context = json.loads(chart['query_context'])
+    days = (*range(8), 14, 30)
+    order_metric = metric('기준일 정렬', 'MIN(metric_dt)')
+    metrics = [metric(f'D{day}', cohort_cell(day)) for day in days]
+    params['adhoc_filters'] = [f for f in params.get('adhoc_filters', []) if f.get('subject') != 'period_n']
+    params['adhoc_filters'].append({
+        'expressionType': 'SIMPLE', 'subject': 'period_n', 'operator': 'IN',
+        'comparator': list(days), 'clause': 'WHERE',
+    })
+    params.update(metrics=metrics, timeseries_limit_metric=order_metric, order_desc=False)
+    query = context['queries'][0]
+    query['filters'] = [f for f in query.get('filters', []) if f.get('col') != 'period_n']
+    query['filters'].append({'col': 'period_n', 'op': 'IN', 'val': list(days)})
+    query.update(metrics=metrics, orderby=[[order_metric, True]])
+    return chart_update(chart, params, context)
+
+
+def service_curve_chart(chart):
+    params = json.loads(chart['params'])
+    context = json.loads(chart['query_context'])
+    query = context['queries'][0]
+    series = metric('리텐션', service_curve_rate())
+    order = metric('경과 주차', 'MIN(period_n)')
+    params['adhoc_filters'] = [f for f in params['adhoc_filters'] if f.get('subject') != 'metric_ready']
+    query['filters'] = [f for f in query['filters'] if f.get('col') != 'metric_ready']
+    params.update(groupby=['service_label'], metrics=[series], timeseries_limit_metric=order,
+                  order_desc=False, y_axis_format='.2%')
+    query.update(columns=['period_label', 'service_label'], series_columns=['service_label'],
+                 metrics=[series], orderby=[[order, True]], post_processing=[
+                     {'operation': 'pivot', 'options': {'index': ['period_label'], 'columns': ['service_label'],
+                      'aggregates': {'리텐션': {'operator': 'mean'}}, 'drop_missing_columns': False}},
+                     {'operation': 'flatten'},
+                 ])
+    return chart_update(chart, params, context)
+
+
+def service_churn_table_chart(chart, template):
+    old = json.loads(chart['params'])
+    params = json.loads(template['params'])
+    context = json.loads(template['query_context'])
+    group = {'expressionType': 'SQL', 'sqlExpression': 'service_label', 'label': '서비스'}
+    rate = metric('이탈률', service_weekly_nonreturn_rate(keep_empty_services=True))
+    current_range = old['time_range']
+    filters = [item for item in old['adhoc_filters']
+               if item.get('subject') not in {'metric_dt', 'metric_ready', 'reporting_service_key'}]
+    filters.append({'expressionType': 'SIMPLE', 'subject': 'reporting_service_key', 'operator': 'NOT IN',
+                    'comparator': ['home', '__all__'], 'clause': 'WHERE'})
+    filters.append({'expressionType': 'SIMPLE', 'subject': 'metric_dt', 'operator': 'TEMPORAL_RANGE',
+                    'comparator': current_range, 'clause': 'WHERE'})
+    params.update(datasource='34__table', groupby=[group], metrics=[rate], granularity_sqla=None,
+                  time_range=current_range, adhoc_filters=filters, sort_by=[{'id': '이탈률', 'desc': True}],
+                  column_config={'이탈률': {'d3NumberFormat': '.2%'}}, color_pn=False)
+    context['datasource'] = {'id': 34, 'type': 'table'}
+    query = context['queries'][0]
+    original_filters = json.loads(chart['query_context'])['queries'][0]['filters']
+    query.update(columns=[group], metrics=[rate], granularity=None, time_range=current_range,
+                 filters=[item for item in original_filters
+                          if item.get('col') not in {'metric_dt', 'metric_ready', 'reporting_service_key'}] + [
+                     {'col': 'metric_dt', 'op': 'TEMPORAL_RANGE', 'val': current_range},
+                     {'col': 'reporting_service_key', 'op': 'NOT IN', 'val': ['home', '__all__']}],
+                 orderby=[[rate, False], ['service_label', True]], post_processing=[])
+    return chart_update(chart, params, context) | {'viz_type': 'table', 'slice_name': '서비스별 이탈률'}
+
+
+def service_card_heights(position_json):
+    layout = json.loads(position_json)
+    cards = [node for node in layout.values() if isinstance(node, dict)
+             and node.get('meta', {}).get('chartId') in {51, 52, 53, 54, 55, 56}]
+    if len(cards) != 6:
+        raise ValueError('Expected six service chart cards')
+    height = max(card['meta']['height'] for card in cards)
+    for card in cards:
+        card['meta']['height'] = height
+    return json.dumps(layout, ensure_ascii=False)
+
+
+def monthly_trend_chart(chart, template, dataset_id, column, label):
+    if column not in {'monthly_active_users', 'monthly_new_users'}:
+        raise ValueError('Unknown monthly KPI')
+    params = json.loads(template['params'])
+    context = json.loads(template['query_context'])
+    time_range = json.loads(chart['params'])['time_range']
+    series = metric(label, f'MAX({column})')
+    date_filter = {'expressionType': 'SIMPLE', 'subject': 'metric_dt', 'operator': 'TEMPORAL_RANGE',
+                   'comparator': time_range, 'clause': 'WHERE'}
+    params.update(viz_type='big_number', datasource=f'{dataset_id}__table',
+                  x_axis='metric_dt', granularity_sqla=None, time_grain_sqla='P1D',
+                  adhoc_filters=[date_filter], metric=series, y_axis_format=',d',
+                  time_range=time_range, row_limit=32, show_trend_line=True, show_timestamp=False,
+                  subheader='', header_font_size=0.36, show_legend=False,
+                  dashboards=json.loads(chart['params']).get('dashboards', [8]),
+                  extra_form_data={})
+    context['datasource'] = {'id': dataset_id, 'type': 'table'}
+    context['queries'][0].update(
+        columns=[{'expressionType': 'SQL', 'sqlExpression': 'metric_dt', 'label': 'metric_dt',
+                  'columnType': 'BASE_AXIS', 'timeGrain': 'P1D'}],
+        metrics=[series], granularity=None, time_range=time_range, row_limit=32, orderby=[],
+        filters=[{'col': 'metric_dt', 'op': 'TEMPORAL_RANGE', 'val': time_range}],
+        post_processing=[
+            {'operation': 'pivot', 'options': {'index': ['metric_dt'], 'columns': [],
+             'aggregates': {label: {'operator': 'mean'}}, 'drop_missing_columns': True}},
+            {'operation': 'flatten'},
+        ],
+    )
+    return chart_update(chart, params, context) | {
+        'viz_type': 'big_number', 'datasource_id': dataset_id, 'datasource_type': 'table',
+    }
+
+
+def monthly_trend_card_heights(position_json):
+    layout = json.loads(position_json)
+    heights = {47: 28, 49: 28, 60: 42, 61: 42}
+    for node in layout.values():
+        if isinstance(node, dict) and node.get('meta', {}).get('chartId') in heights:
+            node['meta']['height'] = heights[node['meta']['chartId']]
+    return json.dumps(layout, ensure_ascii=False)
 
 
 def monthly_time_scope(params, context):
@@ -122,12 +243,7 @@ def prepare(snapshot, new_card_ids):
         monthly_time_scope(p, q)
         updates[str(cid)] = chart_update(c, p, q)
         updates[str(cid)].update(datasource_id=34,datasource_type='table')
-    c = charts['51']; p = json.loads(c['params']); q = json.loads(c['query_context'])
-    p['metrics'] = [metric('D'+str(n), cohort_cell(n)) for n in [0, 1, 2, 7, 14]]
-    p['timeseries_limit_metric'] = metric('기준일 정렬', 'MIN(metric_dt)')
-    p['order_desc'] = False
-    q['queries'][0].update(metrics=p['metrics'], orderby=[[p['timeseries_limit_metric'], True]])
-    updates['51'] = chart_update(c, p, q)
+    updates['51'] = service_cohort_chart(charts['51'])
 
     business = [47, 49, 51, 52, 53, 54, 55, 56, *new_card_ids]
     all_charts = sorted(set(business + [50, 57]))
