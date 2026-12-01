@@ -4,7 +4,7 @@
 
 ## 같은 일별 DAG에서 완료 확인
 
-승인 파일에 `input_wait_enabled=true`를 설정하면 모든 Silver 말단 작업이 성공한 뒤 PythonSensor가 동작한다. Airflow 표시 이름은 `refresh_gold`이며 기존 작업 ID는 `refresh_provisional_gold`다. 운영 월별 DAG는 Silver 보정을 담당한다.
+승인 파일에 `input_wait_enabled=true`를 설정하면 모든 Silver 말단 작업이 성공한 뒤 `refresh_gold` PythonSensor가 동작한다. 기존 실행은 당시 작업 ID `refresh_provisional_gold`로 조회한다. 운영 월별 DAG는 Silver 보정을 담당한다.
 
 - 입력 준비: 고정 Event/User 스냅샷의 키·결합·D0·날짜·스키마를 검증하고 두 Gold를 한 트랜잭션에서 반영한다.
 - 같은 입력이 이미 반영됨: covered로 확인하고 추가 계산 없이 성공한다.
