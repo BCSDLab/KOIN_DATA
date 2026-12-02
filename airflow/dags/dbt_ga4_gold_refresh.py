@@ -1,9 +1,11 @@
 """명시적 운영 승인 파일이 있을 때만 Silver 뒤에 잠정 Gold 갱신을 연결한다."""
 from __future__ import annotations
 import json
+from datetime import timedelta
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 CONFIG = Path(__file__).with_name('gold_refresh_approval.json')
 GOLD_TASK_ID = 'refresh_gold'
@@ -63,6 +65,18 @@ def refresh(run_key=None, end_date=None, drain=False, wait_for_input=False):
     return True
 
 
+def sync_reporting():
+    p = approval()
+    if p is None or not reporting_enabled(p):
+        raise ValueError('Gold reporting approval removed after DAG parse')
+    script = Path('/opt/airflow/dbt/_gold_refresh/scripts/gold_reporting_sync.py')
+    subprocess.run([sys.executable, str(script)], check=True)
+
+
+def reporting_enabled(p):
+    return p['project'] == 'kap-chat' and p.get('reporting_sync_enabled') is True
+
+
 def writer_pool(p):
     return 'koin_prod_silver_writes' if p['project']=='kap-chat' else 'koin_stage_silver_writes'
 
@@ -91,6 +105,14 @@ def attach(dag, end_date):
             task=PythonOperator(task_id=GOLD_TASK_ID,python_callable=refresh,
                 op_kwargs={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date},
                 retries=0,pool=writer_pool(p),pool_slots=1)
+        if reporting_enabled(p):
+            from airflow.providers.standard.operators.python import PythonOperator
+            reporting = PythonOperator(
+                task_id='sync_gold_reporting', python_callable=sync_reporting,
+                retries=1, retry_delay=timedelta(minutes=10),
+                execution_timeout=timedelta(minutes=8),
+            )
+            task >> reporting
     for leaf in leaves:leaf >> task
     serialize(dag)
 
