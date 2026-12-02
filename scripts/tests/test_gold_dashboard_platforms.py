@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gold_dashboard_platforms import (
-    monthly_trend_chart, pending_cards, prepare, service_card_heights, service_churn_table_chart,
+    monthly_trend_caption_chart, monthly_trend_chart, pending_cards, prepare,
+    service_card_heights, service_churn_table_chart,
     service_cohort_chart,
 )
 from gold_service_graphs import view_sql
@@ -107,6 +108,29 @@ class DashboardPlatformPlanTests(unittest.TestCase):
         for cid in range(51, 57):
             self.assertEqual(result[str(cid)]['meta'], {'chartId': cid, 'height': 46, 'width': 6})
         self.assertEqual(result['47'], layout['47'])
+
+    def test_monthly_caption_uses_same_dataset_and_time_scope_as_trend(self):
+        chart = self.snapshot()['charts']['50']
+        date_filter = {'col': 'metric_dt', 'op': 'TEMPORAL_RANGE', 'val': '2026-11-25 : now'}
+        params = json.loads(chart['params'])
+        temporal_filter = {'subject': 'metric_dt', 'operator': 'TEMPORAL_RANGE',
+                           'comparator': date_filter['val']}
+        params['adhoc_filters'] = [{'subject': 'graph_type'}, temporal_filter]
+        chart['params'] = json.dumps(params)
+        chart['query_context'] = json.dumps({
+            'queries': [{'filters': [{'col': 'graph_type'}, date_filter]}],
+        })
+
+        update = monthly_trend_caption_chart(chart, 38)
+        params = json.loads(update['params'])
+        context = json.loads(update['query_context'])
+        self.assertEqual(update['datasource_id'], 38)
+        self.assertEqual(params['datasource'], '38__table')
+        self.assertEqual(context['datasource'], {'id': 38, 'type': 'table'})
+        self.assertEqual(params['adhoc_filters'], [temporal_filter])
+        self.assertEqual(context['queries'][0]['filters'], [date_filter])
+        self.assertEqual(context['queries'][0]['metrics'], params['metrics'])
+        self.assertIn('COUNT(DISTINCT metric_dt)', params['metrics'][0]['sqlExpression'])
 
     def test_monthly_trend_preserves_time_range_and_uses_one_metric_per_day(self):
         charts = self.snapshot()['charts']

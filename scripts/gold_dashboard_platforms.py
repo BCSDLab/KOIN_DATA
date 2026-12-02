@@ -145,6 +145,23 @@ def monthly_trend_card_heights(position_json):
     return json.dumps(layout, ensure_ascii=False)
 
 
+def monthly_trend_caption_chart(chart, dataset_id):
+    params = json.loads(chart['params'])
+    context = json.loads(chart['query_context'])
+    caption = metric('기간', """CASE
+ WHEN COUNT(metric_dt)=0 THEN '미관측'
+ ELSE CONCAT(FORMAT_DATE('%m/%d',MIN(metric_dt)), '~', FORMAT_DATE('%d',MAX(metric_dt)),
+             CHR(10), IF(COUNT(DISTINCT metric_dt)=EXTRACT(DAY FROM LAST_DAY(MIN(metric_dt))),
+                        '전체 관측','부분 관측')) END""")
+    params.update(datasource=f'{dataset_id}__table', metrics=[caption], granularity_sqla=None)
+    params['adhoc_filters'] = [f for f in params['adhoc_filters'] if f.get('subject') != 'graph_type']
+    context['datasource'] = {'id': dataset_id, 'type': 'table'}
+    query = context['queries'][0]
+    query.update(metrics=[caption], granularity=None)
+    query['filters'] = [f for f in query['filters'] if f.get('col') != 'graph_type']
+    return chart_update(chart, params, context) | {'datasource_id': dataset_id, 'datasource_type': 'table'}
+
+
 def monthly_time_scope(params, context):
     # get_filters removes the explicit date filter; no automatic outer range
     # may shrink a monthly KPI to just the selected days.

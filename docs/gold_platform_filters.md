@@ -31,10 +31,12 @@
 
 ### 월간 KPI 추이
 
+- 운영 BigQuery에서 `superset/sql/gold_monthly_kpi_activity.sql`로 `gold.vw_monthly_kpi_activity`를 먼저 준비한다. 11/1~11/24 Silver 활동과 11/25 이후 Gold 활동을 연결한다. Gold의 시작일을 경계로 중복을 차단하고 단일 배치의 Gold만 사용한다.
 - 기존 BigQuery 연결에 `superset/sql/gold_monthly_kpi_trend.sql`을 Superset 가상 데이터셋으로 등록한다. 물리 Gold 테이블은 두 개다. 열 자동 조회가 비는 달에는 `metric_dt`(DATE), `platform_dominant`(STRING), `monthly_active_users`·`monthly_new_users`(INT64)를 등록한다.
+- 기간 캡션 50·57은 `monthly_trend_caption_chart`로 숫자 카드와 같은 데이터셋에 연결한다. 조회된 날짜가 없는 달은 미관측으로 표시한다. 전체 관측은 해당 달의 날짜마다 조회용 활동 데이터가 있다는 표시다.
 - 기존 47·49의 설정과 네이티브 추이 카드 서식을 `monthly_trend_chart`에 전달한다. 결과의 데이터셋 ID는 생성 API 반환값을 사용한다. `monthly_trend_card_heights`를 적용하고 기존 필터 범위를 대조한다.
 - MAU 선은 선택한 월의 일별 누적 활성 고유 사용자 수다. 신규 유저 수 선은 같은 기간에 최초 관측된 고유 사용자 수의 누적이다. 사용자를 월 단위로 중복 제거하며 플랫폼 필터는 먼저 적용한다. 캡션은 실제 관측 날짜를 표시한다.
-- 12/1 기준 같은 기간의 이전 집계와 추이 최종값을 대조했다. 전체 1,865명·40명, iOS 1,009명·15명, iOS+Android 1,861명·39명으로 일치했다. 관측이 없는 달은 빈값이다. 공식 리텐션·미복귀율의 대기 상태는 그대로 표시한다.
+- 12/2 운영 검증에서 11/1~11/30의 일별 누적값 30개씩을 Silver의 독립 집계와 대조했다. 차이는 0건이며, 11월 최종 MAU는 3,650명, 신규 유저 수는 612명이다. 11월 초 이력은 두 월간 KPI와 기간 캡션에만 사용한다.
 
 ## 검증 결과와 현재 반영 상태 (2026-11-29)
 
