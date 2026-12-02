@@ -54,3 +54,16 @@ class InlineCompletionTests(unittest.TestCase):
     self.assertFalse(task.kwargs['soft_fail'])
     self.assertEqual(task.kwargs['timeout'],18*60*60)
     self.assertTrue(task.kwargs['op_kwargs']['wait_for_input'])
+
+
+class GoldReportingTests(unittest.TestCase):
+ def test_sync_requires_explicit_production_approval(self):
+  for config in (None, {'project':'kap-chat'}, {'project':'koin-stage-438512','reporting_sync_enabled':True}):
+   with self.subTest(config=config),patch.object(m,'approval',return_value=config),patch.object(m.subprocess,'run') as run:
+    with self.assertRaises(ValueError):m.sync_reporting()
+    run.assert_not_called()
+  with patch.object(m,'approval',return_value={'project':'kap-chat','reporting_sync_enabled':True}),patch.object(m.subprocess,'run') as run:
+   m.sync_reporting()
+   self.assertEqual(run.call_args.args[0][0],m.sys.executable)
+   self.assertTrue(run.call_args.args[0][1].endswith('/scripts/gold_reporting_sync.py'))
+   self.assertTrue(run.call_args.kwargs['check'])

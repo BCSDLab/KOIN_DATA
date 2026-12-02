@@ -1,0 +1,23 @@
+# 코인 Gold 리포팅 DB 배포
+
+운영 코인 대시보드는 PostgreSQL의 `koin_reporting`을 조회한다. Airflow는 매일 오전 9시(KST)에 시작하는 `dbt_ga4_daily`에서 `refresh_gold`가 성공하면 `sync_gold_reporting`을 실행한다. 새로고침과 필터 조회는 PostgreSQL에서 처리한다. BigQuery는 기존 Silver·Gold 처리와 새 스냅샷 동기화에 사용한다.
+
+## Airflow와 PostgreSQL
+
+1. 기존 PostgreSQL 인스턴스에 `koin_reporting`을 생성하고 현재 Airflow Postgres 연결 역할에 소유권을 설정한다. 이 DB의 `CONNECT`에서 `PUBLIC`을 제외한다.
+2. 리포팅 스크립트를 기존 운영 Gold 배포본의 `scripts/`에 포함한다. 현재 DAG는 `/opt/airflow/dbt/_gold_refresh/scripts/gold_reporting_sync.py`를 실행한다. Airflow 기본 Python에 설치된 BigQuery 클라이언트와 psycopg2를 사용한다. 인증은 기존 Gold 서비스 계정 파일과 Airflow PostgreSQL 연결을 사용한다.
+3. Airflow 컨테이너에서 기본 Python으로 `gold_reporting_sync.py --initialize`를 한 번 실행한다. 그 뒤 같은 명령에서 `--initialize`를 빼고 첫 스냅샷을 동기화한다.
+4. Superset 전용 로그인 역할에 해당 DB의 `CONNECT`, `reporting` 스키마의 `USAGE`, 그 안 세 테이블의 `SELECT`를 부여한다. 역할의 기본 트랜잭션은 읽기 전용으로 설정하고 별도 비밀번호는 운영 연결 설정에 보관한다. `reporting_internal`은 동기화 상태와 해시 키를 담으므로 Airflow 역할만 사용한다.
+5. 운영 `gold_refresh_approval.json`에서 기존 설정을 유지하고 `reporting_sync_enabled`를 `true`로 지정한다. 설정 예시는 기본값 `false`를 사용한다. DAG에서 Gold의 바로 다음 태스크가 `sync_gold_reporting`인지 확인한다.
+
+동기화는 입력의 버전이 동일하면 BigQuery 데이터 조회를 건너뛴다. 데이터를 가져올 때는 BigQuery 조회마다 128 MiB 상한을 적용한다. 복제 중 원본이 바뀌거나 단계가 실패하면 PostgreSQL에서 이전 정상본을 유지한다. 최초 복제에서 BigQuery 과금 집계량은 약 68 MiB였으며, 이후 사용량은 입력 규모에 따라 달라진다.
+
+## Superset
+
+- 읽기 전용 역할을 사용하는 PostgreSQL 연결을 등록한다. SQL Lab 노출과 쓰기 권한을 끈다.
+- 물리 데이터셋 `reporting.service_usage_daily`와 `reporting.service_graph_readiness`를 등록한다. 시간 컬럼은 각각 `event_dt`, `metric_dt`를 사용한다.
+- 월간 KPI 가상 데이터셋은 `scripts/gold_reporting_superset.py`의 `MONTH_TREND`를 사용한다. 시간 컬럼은 `metric_dt`다. 플랫폼 필터 데이터셋은 고정 선택지 `WEB`, `ANDROID`, `IOS`를 반환한다.
+- 같은 스크립트의 `migrate`로 운영 코인 대시보드의 저장된 차트 설정과 조회 컨텍스트를 변환한다. 소스 데이터셋 ID는 배포 대상의 실제 ID로 매핑한다. 대시보드 필터 대상도 전환한 데이터셋으로 맞춘다.
+- 전환 전에 기존 차트와 필터 설정을 백업한다. 기간과 플랫폼·서비스를 바꿔 조회 결과를 비교하고, 운영 코인 대시보드에서 차트와 필터가 새 연결을 사용하는지 확인한다.
+
+복구가 필요하면 기존 Superset 차트·필터 설정을 함께 복원한다. 동기화 중지가 필요하면 운영 승인 파일의 `reporting_sync_enabled`를 끈다.
