@@ -23,7 +23,7 @@ slots AS (
  SELECT c.*, 'funnel' AS graph_type,dt AS metric_dt,CAST(NULL AS INT64) period_n,s.step_no,s.step_label,s.configured_funnel_id,s.funnel_title,s.supported_platforms
  FROM catalog c CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(c.history_start_dt,c.history_end_dt)) dt LEFT JOIN stages s ON s.service_key=c.reporting_service_key
  UNION ALL SELECT c.*,'cohort',dt,n,CAST(NULL AS INT64),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING)
- FROM catalog c CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(c.history_start_dt,c.history_end_dt)) dt CROSS JOIN UNNEST(GENERATE_ARRAY(0,14)) n
+ FROM catalog c CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(c.history_start_dt,c.history_end_dt)) dt CROSS JOIN UNNEST(ARRAY_CONCAT(GENERATE_ARRAY(0,14), [30])) n
  UNION ALL SELECT c.*,'curve',dt,n,CAST(NULL AS INT64),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING)
  FROM catalog c CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(c.history_start_dt,c.history_end_dt)) dt CROSS JOIN UNNEST(GENERATE_ARRAY(0,8)) n
  UNION ALL SELECT c.*,'churn',week_start,CAST(NULL AS INT64),CAST(NULL AS INT64),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING),CAST(NULL AS STRING) FROM catalog c CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(DATE_TRUNC(c.history_start_dt,WEEK(MONDAY)),DATE_TRUNC(c.history_end_dt,WEEK(MONDAY)),INTERVAL 7 DAY)) week_start

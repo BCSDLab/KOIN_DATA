@@ -43,7 +43,7 @@ def dashboard_monthly_metric(kind):
 
 
 def cohort_cell(day):
-    if type(day) is not int or not 0 <= day <= 14:
+    if type(day) is not int or not (0 <= day <= 14 or day == 30):
         raise ValueError('Invalid cohort day')
     eligible = f'period_n={day} AND observation_window_available'
     denominator = f'COUNT(DISTINCT IF({eligible},observation_user_id,NULL))'
@@ -59,6 +59,46 @@ def observed_rate(minimum_users=30, nonreturn=False, formal=False):
     returned = f'COUNT(DISTINCT IF({eligible} AND {return_membership()},observation_user_id,NULL))'
     numerator = f'({denominator}-{returned})' if nonreturn else returned
     return f'CASE WHEN {denominator}>={minimum_users} THEN SAFE_DIVIDE({numerator},{denominator}) ELSE NULL END'
+
+
+def service_curve_rate():
+    """One observation per service, anchor day and user, even on multiple platforms."""
+    anchor = 'TO_JSON_STRING(STRUCT(metric_dt, observation_user_id))'
+    present = 'observation_user_id IS NOT NULL'
+    ready = 'COALESCE(observation_window_available AND formal_publication_verified, FALSE)'
+    denominator = f'COUNT(DISTINCT IF({present}, {anchor}, NULL))'
+    numerator = f'COUNT(DISTINCT IF({present} AND {return_membership()}, {anchor}, NULL))'
+    # A point represents all selected cohorts. A recent or unverified cohort
+    # must not silently disappear from the denominator for a later week.
+    return (f'CASE WHEN COUNTIF({present} AND NOT {ready})=0 AND {denominator}>=30 '
+            f'THEN SAFE_DIVIDE({numerator}, {denominator}) END')
+
+
+def service_weekly_nonreturn_counts(keep_empty_services=False):
+    """Select one complete Monday-to-Sunday pair within the dashboard period."""
+    prefix = """{% set cutoff = 'history_end_dt' %}
+{% if to_dttm %}{% set cutoff = "LEAST(history_end_dt, DATE('"
+  ~ (to_dttm|string)[:10] ~ "') - 1)" %}{% endif %}
+"""
+    anchor = 'DATE_SUB(DATE_TRUNC(DATE_ADD({{ cutoff }}, INTERVAL 1 DAY), WEEK(MONDAY)), INTERVAL 14 DAY)'
+    eligible = (f'metric_dt={anchor} AND observation_user_id IS NOT NULL '
+                'AND observation_window_available AND formal_publication_verified')
+    returns = return_membership()
+    if keep_empty_services:
+        # Keep the service groups even without observations in the selected period.
+        # Apply filters inside the aggregate so only eligible observations count.
+        prefix = "{% set label_dates = get_filters('metric_dt', remove_filter=True) %}\n" + PLATFORM_PREFIX + prefix
+        eligible += """{% if from_dttm %} AND metric_dt >= DATE('{{ (from_dttm|string)[:10] }}'){% endif %}
+{% if selected_platforms %} AND platform_dominant IN {{ selected_platforms|where_in }}{% endif %}"""
+        returns = returns.replace("filter_values('platform_dominant')", 'selected_platforms')
+    denominator = f'COUNT(DISTINCT IF({eligible},observation_user_id,NULL))'
+    returned = f'COUNT(DISTINCT IF({eligible} AND {returns},observation_user_id,NULL))'
+    return prefix, denominator, f'({denominator}-{returned})'
+
+
+def service_weekly_nonreturn_rate(keep_empty_services=False):
+    prefix, denominator, numerator = service_weekly_nonreturn_counts(keep_empty_services)
+    return prefix + f'SAFE_DIVIDE({numerator}, {denominator})'
 
 
 def formal_kpi(kind):

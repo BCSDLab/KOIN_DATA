@@ -23,7 +23,7 @@ def activity_ctes():
 
 def retention_sql():
     return "WITH "+activity_ctes()+""", windows AS (
- SELECT 'cohort' graph_type,n period_n,n first_day,n last_day FROM UNNEST(GENERATE_ARRAY(0,14)) n
+ SELECT 'cohort' graph_type,n period_n,n first_day,n last_day FROM UNNEST(ARRAY_CONCAT(GENERATE_ARRAY(0,14), [30])) n
  UNION ALL SELECT 'curve',n,IF(n=0,0,7*n-6),7*n FROM UNNEST(GENERATE_ARRAY(0,8)) n
 ), dates AS (SELECT DISTINCT event_dt FROM activity), window_days AS (
  SELECT a.event_dt,w.graph_type,w.period_n,DATE_ADD(a.event_dt,INTERVAL w.first_day DAY) start_dt,DATE_ADD(a.event_dt,INTERVAL w.last_day DAY) end_dt,

@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 CONFIG = Path(__file__).with_name('gold_refresh_approval.json')
+GOLD_TASK_ID = 'refresh_gold'
 
 
 def approval():
@@ -80,14 +81,14 @@ def attach(dag, end_date):
             from airflow.providers.standard.sensors.python import PythonSensor
             # Silver 완료 뒤 같은 DAG에서 Gold까지 확인한다. 대기 중에는 pool을 반환한다.
             # 18시간 제한으로 다음 날 09시 DAG를 계속 막지 않는다. timeout은 성공이 아니다.
-            task=PythonSensor(task_id='refresh_provisional_gold',task_display_name='refresh_gold',python_callable=refresh,
+            task=PythonSensor(task_id=GOLD_TASK_ID,python_callable=refresh,
                 op_kwargs={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date,
                            'drain':True,'wait_for_input':True},
                 mode='reschedule',poke_interval=900,timeout=18*60*60,soft_fail=False,
                 trigger_rule='all_success',retries=0,pool=writer_pool(p),pool_slots=1)
         else:
             from airflow.providers.standard.operators.python import PythonOperator
-            task=PythonOperator(task_id='refresh_provisional_gold',task_display_name='refresh_gold',python_callable=refresh,
+            task=PythonOperator(task_id=GOLD_TASK_ID,python_callable=refresh,
                 op_kwargs={'run_key':'{{ dag.dag_id }}:{{ run_id }}','end_date':end_date},
                 retries=0,pool=writer_pool(p),pool_slots=1)
     for leaf in leaves:leaf >> task

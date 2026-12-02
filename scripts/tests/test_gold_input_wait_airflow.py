@@ -50,8 +50,7 @@ class InlineCompletionTests(unittest.TestCase):
     task=dag.tasks[0]
     self.assertEqual(task.parents,['users_test','events_test'])
     self.assertEqual(task.kwargs['mode'],'reschedule')
-    self.assertEqual(task.kwargs['task_id'],'refresh_provisional_gold')
-    self.assertEqual(task.kwargs['task_display_name'],'refresh_gold')
+    self.assertEqual(task.kwargs['task_id'],'refresh_gold')
     self.assertFalse(task.kwargs['soft_fail'])
     self.assertEqual(task.kwargs['timeout'],18*60*60)
     self.assertTrue(task.kwargs['op_kwargs']['wait_for_input'])
