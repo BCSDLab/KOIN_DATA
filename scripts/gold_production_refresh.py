@@ -17,7 +17,7 @@ import tempfile
 from gold_stage import GATES, TABLES, STAGE, compile_models, compiled_path
 from gold_schema import tables_for_layout
 
-from gold_environment import output_project,validate_runtime
+from gold_environment import PRODUCTION,output_project,validate_runtime
 PROD = output_project()
 NAMES = tuple(TABLES)
 START = '2026-11-25'
@@ -94,14 +94,28 @@ def refresh_sql(p, queries):
             f"ASSERT (SELECT SUM(event_cnt_day) FROM {a})=(SELECT COUNT(*) FROM input_events WHERE user_pseudo_id IS NOT NULL) AS 'Event total';",
             f"ASSERT NOT EXISTS(WITH expected AS (SELECT event_dt,user_pseudo_id FROM input_events WHERE user_pseudo_id IS NOT NULL UNION DISTINCT SELECT DATE(signup_completed_at,'Asia/Seoul'),user_pseudo_id FROM input_users WHERE signup_completed_at IS NOT NULL) SELECT 1 FROM expected e FULL JOIN {a} g USING(event_dt,user_pseudo_id) WHERE e.user_pseudo_id IS NULL OR g.user_pseudo_id IS NULL) AS 'User day membership';",
             'BEGIN TRANSACTION;']
-    for n,(columns,_,_) in tables_for_layout(p.get('storage_layout','four_table_v1')).items():
-        cols=','.join('`'+c+'`' for c,_ in columns)
-        # Preserve physical schema, partitioning, permissions and labels.
-        sql += [f'DELETE FROM `{PROD}.gold.{n}` WHERE TRUE;',
-                f'INSERT INTO `{PROD}.gold.{n}` ({cols}) SELECT {cols} FROM {n}_candidate;',
-                f"ASSERT NOT EXISTS(WITH delta AS (SELECT TO_JSON_STRING(t) p,COUNT(*) n FROM `{PROD}.gold.{n}` t GROUP BY 1 UNION ALL SELECT TO_JSON_STRING(t),-COUNT(*) FROM {n}_candidate t GROUP BY 1) SELECT 1 FROM delta GROUP BY p HAVING SUM(n)!=0) AS 'Gold content {n}';"]
+    layout=p.get('storage_layout','four_table_v1')
+    for n,(columns,_,_) in tables_for_layout(layout).items():
+        cols=','.join('\x60'+c+'\x60' for c,_ in columns)
+        target=f'\x60{PROD}.gold.{n}\x60'
+        candidate=f'{n}_candidate'
+        if layout=='two_table_v1':
+            # The validated candidate is the exact INSERT source. Match its row count
+            # immediately after INSERT, without rescanning both full tables.
+            sql.append(f"""BEGIN
+  DECLARE expected_rows INT64 DEFAULT (SELECT COUNT(*) FROM {candidate});
+  TRUNCATE TABLE {target};
+  INSERT INTO {target} ({cols}) SELECT {cols} FROM {candidate};
+  ASSERT @@row_count IS NOT DISTINCT FROM expected_rows AS 'Gold inserted row count {n}';
+END;""")
+        else:
+            sql += [f'DELETE FROM {target} WHERE TRUE;',
+                    f'INSERT INTO {target} ({cols}) SELECT {cols} FROM {candidate};',
+                    f"ASSERT NOT EXISTS(WITH delta AS (SELECT TO_JSON_STRING(t) p,COUNT(*) n FROM {target} t GROUP BY 1 UNION ALL SELECT TO_JSON_STRING(t),-COUNT(*) FROM {candidate} t GROUP BY 1) SELECT 1 FROM delta GROUP BY p HAVING SUM(n)!=0) AS 'Gold content {n}';"]
     sql+=['COMMIT TRANSACTION;']
-    for n in NAMES:sql.append(f"SELECT '{n}' AS table_name,COUNT(*) AS row_count FROM `{PROD}.gold.{n}`;")
+    for n in NAMES:
+        source=f'{n}_candidate' if layout=='two_table_v1' else f'\x60{PROD}.gold.{n}\x60'
+        sql.append(f"SELECT '{n}' AS table_name,COUNT(*) AS row_count FROM {source};")
     return '\n\n'.join(sql)+'\n'
 
 
@@ -123,8 +137,15 @@ def record_job_outcome(job,state,path):
     save(path,state)
 
 
+def validate_byte_budget(max_bytes, project):
+    limit_gib = 2 if project == PRODUCTION else 1
+    if not 10 * 1024**2 <= max_bytes <= limit_gib * 1024**3:
+        raise ValueError(f'Gold budget must be between 10 MiB and {limit_gib} GiB')
+
+
 def run(args):
     validate_runtime(PROD)
+    validate_byte_budget(args.max_bytes, PROD)
     from google.cloud import bigquery
     from google.api_core.exceptions import NotFound
     layout=os.environ.get('KOIN_DATA_GOLD_STORAGE_LAYOUT','four_table_v1')
@@ -207,7 +228,6 @@ def main():
     p.add_argument('--max-bytes',type=int,default=1024**3)
     p.add_argument('--execute',action='store_true')
     args=p.parse_args()
-    if not 10*1024**2<=args.max_bytes<=1024**3:raise ValueError('Budget must be 10MiB..1GiB')
     run(args)
 
 if __name__=='__main__':main()

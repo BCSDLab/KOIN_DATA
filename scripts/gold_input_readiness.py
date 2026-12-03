@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse,datetime as dt,fcntl,hashlib,json,os
 from pathlib import Path
 from types import SimpleNamespace
-from gold_production_refresh import START,REGION,PROD,run,save
+from gold_production_refresh import START,REGION,PROD,run,save,validate_byte_budget
 from gold_environment import validate_runtime
 WAIT=75
 KST=dt.timezone(dt.timedelta(hours=9))
@@ -126,6 +126,7 @@ def request_exit_code(pending,run_key,waiting,handled):
 
 def execute(args):
     validate_runtime(PROD)
+    validate_byte_budget(args.max_bytes, PROD)
     from google.cloud import bigquery
     from google.auth import load_credentials_from_file
     state_dir=args.state_dir;state_dir.mkdir(parents=True,exist_ok=True);pending=state_dir/'pending';pending.mkdir(exist_ok=True)
@@ -167,6 +168,6 @@ def execute(args):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--state-dir',type=Path,required=True);p.add_argument('--run-key');p.add_argument('--end-date');p.add_argument('--drain',action='store_true');p.add_argument('--max-bytes',type=int,default=1024**3);p.add_argument('--execute',action='store_true')
     args=p.parse_args()
-    if not args.execute or not 10*1024**2<=args.max_bytes<=1024**3:raise ValueError('Explicit execution and existing byte cap required')
+    if not args.execute:raise ValueError('Explicit execution required')
     raise SystemExit(execute(args))
 if __name__=='__main__':main()

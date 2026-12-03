@@ -123,7 +123,6 @@ def publish(pg, client):
             target = sql.Identifier("reporting", name)
             cur.execute(sql.SQL("DELETE FROM {}").format(target))
             cur.execute(sql.SQL("INSERT INTO {} SELECT * FROM {}").format(target, sql.Identifier(name)))
-            cur.execute(sql.SQL("ANALYZE {}").format(target))
         cur.execute("""
             UPDATE reporting_internal.sync_state
             SET source_versions = %s, counts = %s, refreshed_at = clock_timestamp()
@@ -132,8 +131,19 @@ def publish(pg, client):
         return {"status": "published", "rows": counts, "bytes_billed": billed}
 
 
-def connect_reporting():
-    url = make_url(os.environ["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"])
+def connect_reporting(*, initialize=False):
+    if initialize:
+        # Provisioning runs as an operator outside the task runtime.
+        url = make_url(os.environ["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"])
+    else:
+        path = Path(os.environ.get("KOIN_DATA_GOLD_REPORTING_DSN_FILE",
+                                   "/secrets/koin-gold-reporting-postgres.dsn"))
+        try:
+            url = make_url(path.read_text(encoding="utf8").strip())
+        except Exception:
+            raise RuntimeError("Gold reporting writer connection is missing or invalid") from None
+        if url.get_backend_name() != "postgresql" or url.database != "koin_reporting":
+            raise ValueError("Gold reporting requires a dedicated PostgreSQL connection")
     return psycopg2.connect(
         host=url.host, port=url.port, user=url.username, password=url.password,
         dbname="koin_reporting", connect_timeout=10, application_name="gold_reporting",
@@ -167,7 +177,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--initialize", action="store_true")
     args = parser.parse_args()
-    with closing(connect_reporting()) as pg:
+    with closing(connect_reporting(initialize=args.initialize)) as pg:
         if args.initialize:
             initialize(pg)
         else:
