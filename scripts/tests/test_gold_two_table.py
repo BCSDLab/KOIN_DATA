@@ -16,10 +16,15 @@ class TwoTableTests(unittest.TestCase):
   with self.assertRaises(ValueError):tables_for_layout('typo')
  def test_only_two_transaction_targets(self):
   s=extend_sql(refresh_sql(self.p,{n:'SELECT 1' for n in NAMES}),self.p)
-  self.assertEqual(s.count('DELETE FROM `kap-chat.gold.'),2)
+  self.assertEqual(s.count('TRUNCATE TABLE `kap-chat.gold.'),2)
   self.assertEqual(s.count('BEGIN TRANSACTION;'),1);self.assertEqual(s.count('COMMIT TRANSACTION;'),1)
-  self.assertNotIn('DELETE FROM `kap-chat.gold.mart_service_user_daily`',s)
-  self.assertNotIn('DELETE FROM `kap-chat.gold.dim_logging_services`',s)
+  for table in ('mart_kpi_user_daily','mart_service_metrics_daily'):
+   self.assertIn(f'SELECT COUNT(*) FROM {table}_candidate',s)
+   self.assertIn(f"ASSERT @@row_count IS NOT DISTINCT FROM expected_rows AS 'Gold inserted row count {table}';",s)
+   self.assertLess(s.index('Gold inserted row count '+table),s.index('COMMIT TRANSACTION;'))
+  self.assertNotIn("Gold content ",s)
+  self.assertNotIn('TRUNCATE TABLE `kap-chat.gold.mart_service_user_daily`',s)
+  self.assertNotIn('TRUNCATE TABLE `kap-chat.gold.dim_logging_services`',s)
   self.assertIn('`service_activity`',s)
   self.assertLess(s.index('Service array full content'),s.index('BEGIN TRANSACTION;'))
  def test_no_source_or_schema_mutation(self):

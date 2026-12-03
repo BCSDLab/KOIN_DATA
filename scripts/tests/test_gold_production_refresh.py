@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from gold_production_refresh import contract, refresh_sql, production_select, NAMES, GATES
+from gold_production_refresh import contract, refresh_sql, production_select, validate_byte_budget, NAMES, GATES
 
 class GoldProductionTests(unittest.TestCase):
     def setUp(self):
@@ -19,6 +19,13 @@ class GoldProductionTests(unittest.TestCase):
     def test_atomic_content_checks_precede_commit(self):
         s=refresh_sql(self.p,self.q)
         for n in NAMES:self.assertLess(s.index('Gold content '+n),s.index('COMMIT TRANSACTION'))
+    def test_budget_limit_is_two_gib_only_in_production(self):
+        validate_byte_budget(2 * 1024**3, 'kap-chat')
+        validate_byte_budget(1024**3, 'koin-stage-438512')
+        for limit, project in ((2 * 1024**3, 'kap-chat'), (1024**3, 'koin-stage-438512')):
+            with self.subTest(project=project), self.assertRaises(ValueError):
+                validate_byte_budget(limit + 1, project)
+
     def test_gates_cannot_be_enabled(self):
         for g in GATES:
             p=dict(self.p);p[g]=True

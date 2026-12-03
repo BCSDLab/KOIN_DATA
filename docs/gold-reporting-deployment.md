@@ -5,10 +5,11 @@
 ## Airflow와 PostgreSQL
 
 1. 기존 PostgreSQL 인스턴스에 `koin_reporting`을 생성하고 현재 Airflow Postgres 연결 역할에 소유권을 설정한다. 이 DB의 `CONNECT`에서 `PUBLIC`을 제외한다.
-2. 리포팅 스크립트를 기존 운영 Gold 배포본의 `scripts/`에 포함한다. 현재 DAG는 `/opt/airflow/dbt/_gold_refresh/scripts/gold_reporting_sync.py`를 실행한다. Airflow 기본 Python에 설치된 BigQuery 클라이언트와 psycopg2를 사용한다. 인증은 기존 Gold 서비스 계정 파일과 Airflow PostgreSQL 연결을 사용한다.
+2. 리포팅 스크립트를 기존 운영 Gold 배포본의 `scripts/`에 포함한다. 현재 DAG는 `/opt/airflow/dbt/_gold_refresh/scripts/gold_reporting_sync.py`를 실행한다. Airflow 기본 Python에 설치된 BigQuery 클라이언트와 psycopg2를 사용한다. BigQuery에는 기존 Gold 서비스 계정 파일을 사용한다. 리포팅 태스크는 전용 PostgreSQL 접속 파일을 사용한다.
 3. Airflow 컨테이너에서 기본 Python으로 `gold_reporting_sync.py --initialize`를 한 번 실행한다. 그 뒤 같은 명령에서 `--initialize`를 빼고 첫 스냅샷을 동기화한다.
-4. Superset 전용 로그인 역할에 해당 DB의 `CONNECT`, `reporting` 스키마의 `USAGE`, 그 안 세 테이블의 `SELECT`를 부여한다. 역할의 기본 트랜잭션은 읽기 전용으로 설정하고 별도 비밀번호는 운영 연결 설정에 보관한다. `reporting_internal`은 동기화 상태와 해시 키를 담으므로 Airflow 역할만 사용한다.
-5. 운영 `gold_refresh_approval.json`에서 기존 설정을 유지하고 `reporting_sync_enabled`를 `true`로 지정한다. 설정 예시는 기본값 `false`를 사용한다. DAG에서 Gold의 바로 다음 태스크가 `sync_gold_reporting`인지 확인한다.
+4. 전용 PostgreSQL 쓰기 역할을 만든다. 대상 DB의 `CONNECT`·`TEMP`, 두 스키마의 `USAGE`, 리포팅 테이블의 `SELECT`·`INSERT`·`DELETE`, 동기화 상태의 필요한 컬럼에 한해 `SELECT`·`UPDATE`를 부여한다. 해당 역할의 DSN을 태스크 사용자만 읽을 수 있는 파일로 마운트한다. 기본 경로는 `/secrets/koin-gold-reporting-postgres.dsn`이며 `KOIN_DATA_GOLD_REPORTING_DSN_FILE`로 바꿀 수 있다. 초기화할 때만 컨테이너의 운영자용 Airflow PostgreSQL 연결을 사용한다.
+5. Superset 전용 로그인 역할에 해당 DB의 `CONNECT`, `reporting` 스키마의 `USAGE`, 그 안 세 테이블의 `SELECT`를 부여한다. 역할의 기본 트랜잭션은 읽기 전용으로 설정하고 별도 비밀번호는 운영 연결 설정에 보관한다. `reporting_internal`은 동기화 상태와 해시 키를 담으므로 동기화 쓰기 역할과 프로비저닝 운영자만 사용한다.
+6. 운영 `gold_refresh_approval.json`에서 기존 설정을 유지하고 `reporting_sync_enabled`를 `true`로 지정한다. 리포팅 설정 예시는 기본값 `false`를 사용한다. 운영 Gold의 작업당 상한은 `2147483648`바이트(2 GiB)이며, Stage는 1 GiB를 유지한다. DAG에서 Gold의 바로 다음 태스크가 `sync_gold_reporting`인지 확인한다.
 
 동기화는 입력의 버전이 동일하면 BigQuery 데이터 조회를 건너뛴다. 데이터를 가져올 때는 BigQuery 조회마다 128 MiB 상한을 적용한다. 복제 중 원본이 바뀌거나 단계가 실패하면 PostgreSQL에서 이전 정상본을 유지한다. 최초 복제에서 BigQuery 과금 집계량은 약 68 MiB였으며, 이후 사용량은 입력 규모에 따라 달라진다.
 

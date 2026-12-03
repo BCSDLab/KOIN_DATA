@@ -18,7 +18,8 @@ def approval():
     project=p.get('project')
     if project not in ('kap-chat','koin-stage-438512') or not p.get('evidence'):
         raise ValueError('Gold 운영 승인 프로젝트/근거가 필요합니다.')
-    if p.get('max_bytes')!=1024**3 or p.get('mode')!='provisional':
+    allowed_budgets = (1024**3, 2 * 1024**3) if project == 'kap-chat' else (1024**3,)
+    if p.get('max_bytes') not in allowed_budgets or p.get('mode')!='provisional':
         raise ValueError('Gold 잠정 모드/비용 상한이 계약과 다릅니다.')
     allowed_targets=('prod',) if project=='kap-chat' else ('dev','stage')
     if os.environ.get('DBT_TARGET') not in allowed_targets or os.environ.get('KOIN_DATA_GCP_PROJECT')!=project:

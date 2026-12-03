@@ -1,4 +1,4 @@
-import sys,types,unittest
+import json,os,sys,tempfile,types,unittest
 from pathlib import Path
 from types import SimpleNamespace as N
 from unittest.mock import patch
@@ -22,7 +22,6 @@ class AirflowInputWaitTests(unittest.TestCase):
   cfg={'project':'kap-chat','max_bytes':1024**3,'services_enabled':True,'storage_layout':'two_table_v1','input_wait_enabled':True}
   with patch.object(m,'approval',return_value=cfg),patch.object(m.subprocess,'run',return_value=N(returncode=0)) as run:
    m.refresh('daily:source','20261128',drain=True);cmd=run.call_args.args[0];self.assertIn('--drain',cmd);self.assertIn('--run-key',cmd);self.assertIn('daily:source',cmd)
-if __name__=='__main__':unittest.main()
 
 class InlineCompletionTests(unittest.TestCase):
  def test_inline_wait_is_false_and_ready_is_true(self):
@@ -67,3 +66,23 @@ class GoldReportingTests(unittest.TestCase):
    self.assertEqual(run.call_args.args[0][0],m.sys.executable)
    self.assertTrue(run.call_args.args[0][1].endswith('/scripts/gold_reporting_sync.py'))
    self.assertTrue(run.call_args.kwargs['check'])
+
+
+class GoldBudgetTests(unittest.TestCase):
+ def test_production_accepts_two_gib_and_passes_exact_budget(self):
+  config = {'enabled': True, 'project': 'kap-chat', 'mode': 'provisional',
+            'evidence': 'test', 'max_bytes': 2 * 1024**3, 'input_wait_enabled': True}
+  with tempfile.TemporaryDirectory() as directory:
+   path = Path(directory) / 'gold_refresh_approval.json'
+   path.write_text(json.dumps(config))
+   with patch.object(m,'CONFIG',path),patch.dict(os.environ,{'DBT_TARGET':'prod','KOIN_DATA_GCP_PROJECT':'kap-chat'}),patch.object(m.subprocess,'run',return_value=N(returncode=0)) as run:
+    m.refresh('daily','20261203',drain=True)
+    command=run.call_args.args[0]
+    self.assertEqual(command[command.index('--max-bytes')+1],'2147483648')
+    path.write_text(json.dumps(dict(config, max_bytes=3*1024**3)))
+    with self.assertRaises(ValueError):m.approval()
+   path.write_text(json.dumps(dict(config, project='koin-stage-438512')))
+   with patch.object(m,'CONFIG',path),patch.dict(os.environ,{'DBT_TARGET':'stage','KOIN_DATA_GCP_PROJECT':'koin-stage-438512'}):
+    with self.assertRaises(ValueError):m.approval()
+
+if __name__=='__main__':unittest.main()
