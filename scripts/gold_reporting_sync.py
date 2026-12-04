@@ -14,6 +14,8 @@ import psycopg2
 from psycopg2 import sql
 from sqlalchemy.engine import make_url
 
+from gold_feature_mau import FEATURE_ACTIVITY_SQL, activity_policy, policy_fingerprint
+
 PROJECT = "kap-chat"
 LOCATION = "asia-northeast3"
 MAX_BYTES = 128 * 1024**2
@@ -41,6 +43,8 @@ SOURCES = {
         formal_publication_verified boolean, observation_return_platforms text[],
         history_start_dt date, history_end_dt date, cohort_observation_label text
     """, "graph_type, service_label, platform_dominant, metric_dt"),
+    "feature_mau_activity": (None, None,
+        "event_dt date, user_pseudo_id text, platform text", "event_dt, platform"),
     "monthly_kpi_activity": ("vw_monthly_kpi_activity", """
         event_dt, TO_HEX(SHA256(CONCAT(@salt, user_pseudo_id))) AS user_pseudo_id, platform, is_new
     """, "event_dt date, user_pseudo_id text, platform text, is_new boolean", "event_dt, platform"),
@@ -51,7 +55,7 @@ SOURCES = {
 TABLES = (
     "gold.mart_kpi_user_daily", "gold.mart_service_metrics_daily",
     "silver.silver_events_v2", "silver.silver__users",
-    *(f"gold.{view}" for view, *_ in SOURCES.values()),
+    *(f"gold.{view}" for view, *_ in SOURCES.values() if view),
 )
 
 
@@ -60,6 +64,7 @@ def fingerprint(client):
     for name in TABLES:
         table = client.get_table(f"{PROJECT}.{name}")
         result[name] = [table.etag, table.modified.isoformat()]
+    result["feature_mau_policy"] = policy_fingerprint()
     return result
 
 
@@ -101,18 +106,28 @@ def publish(pg, client):
             target = sql.Identifier("reporting", name)
             temp = sql.Identifier(name)
             cur.execute(sql.SQL("CREATE TEMP TABLE {} (LIKE {}) ON COMMIT DROP").format(temp, target))
+            parameters = [bigquery.ScalarQueryParameter("salt", "STRING", secret)]
+            if name == "feature_mau_activity":
+                start, rules = activity_policy()
+                statement = FEATURE_ACTIVITY_SQL
+                parameters.extend([
+                    bigquery.ScalarQueryParameter("feature_start", "DATE", start),
+                    bigquery.ScalarQueryParameter("feature_contracts", "STRING", rules),
+                ])
+            else:
+                statement = f"SELECT {columns} FROM `{PROJECT}.gold.{view}`"
             config = bigquery.QueryJobConfig(
                 maximum_bytes_billed=MAX_BYTES,
-                query_parameters=[bigquery.ScalarQueryParameter("salt", "STRING", secret)],
+                query_parameters=parameters,
             )
-            job = client.query(f"SELECT {columns} FROM `{PROJECT}.gold.{view}`", job_config=config)
+            job = client.query(statement, job_config=config)
             rows = job.result(timeout=300, page_size=3000)
             for page in rows.pages:
                 copy_page(cur, name, page)
             billed += job.total_bytes_billed or 0
             cur.execute(sql.SQL("SELECT COUNT(*) FROM {}").format(temp))
             count = cur.fetchone()[0]
-            if count == 0 or count != rows.total_rows:
+            if count != rows.total_rows or (count == 0 and view is not None):
                 raise RuntimeError(f"Reporting row count mismatch for {name}")
             counts[name] = count
 

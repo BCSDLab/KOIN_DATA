@@ -8,10 +8,16 @@
 2. 리포팅 스크립트를 기존 운영 Gold 배포본의 `scripts/`에 포함한다. 현재 DAG는 `/opt/airflow/dbt/_gold_refresh/scripts/gold_reporting_sync.py`를 실행한다. Airflow 기본 Python에 설치된 BigQuery 클라이언트와 psycopg2를 사용한다. BigQuery에는 기존 Gold 서비스 계정 파일을 사용한다. 리포팅 태스크는 전용 PostgreSQL 접속 파일을 사용한다.
 3. Airflow 컨테이너에서 기본 Python으로 `gold_reporting_sync.py --initialize`를 한 번 실행한다. 그 뒤 같은 명령에서 `--initialize`를 빼고 첫 스냅샷을 동기화한다.
 4. 전용 PostgreSQL 쓰기 역할을 만든다. 대상 DB의 `CONNECT`·`TEMP`, 두 스키마의 `USAGE`, 리포팅 테이블의 `SELECT`·`INSERT`·`DELETE`, 동기화 상태의 필요한 컬럼에 한해 `SELECT`·`UPDATE`를 부여한다. 해당 역할의 DSN을 태스크 사용자만 읽을 수 있는 파일로 마운트한다. 기본 경로는 `/secrets/koin-gold-reporting-postgres.dsn`이며 `KOIN_DATA_GOLD_REPORTING_DSN_FILE`로 바꿀 수 있다. 초기화할 때만 컨테이너의 운영자용 Airflow PostgreSQL 연결을 사용한다.
-5. Superset 전용 로그인 역할에 해당 DB의 `CONNECT`, `reporting` 스키마의 `USAGE`, 그 안 세 테이블의 `SELECT`를 부여한다. 역할의 기본 트랜잭션은 읽기 전용으로 설정하고 별도 비밀번호는 운영 연결 설정에 보관한다. `reporting_internal`은 동기화 상태와 해시 키를 담으므로 동기화 쓰기 역할과 프로비저닝 운영자만 사용한다.
+5. Superset 전용 로그인 역할에 해당 DB의 `CONNECT`, `reporting` 스키마의 `USAGE`, 그 안 리포팅 테이블의 `SELECT`를 부여한다. 역할의 기본 트랜잭션은 읽기 전용으로 설정하고 별도 비밀번호는 운영 연결 설정에 보관한다. `reporting_internal`은 동기화 상태와 해시 키를 담으므로 동기화 쓰기 역할과 프로비저닝 운영자만 사용한다.
 6. 운영 `gold_refresh_approval.json`에서 기존 설정을 유지하고 `reporting_sync_enabled`를 `true`로 지정한다. 리포팅 설정 예시는 기본값 `false`를 사용한다. 운영 Gold의 작업당 상한은 `2147483648`바이트(2 GiB)이며, Stage는 1 GiB를 유지한다. DAG에서 Gold의 바로 다음 태스크가 `sync_gold_reporting`인지 확인한다.
 
 동기화는 입력의 버전이 동일하면 BigQuery 데이터 조회를 건너뛴다. 데이터를 가져올 때는 BigQuery 조회마다 128 MiB 상한을 적용한다. 복제 중 원본이 바뀌거나 단계가 실패하면 PostgreSQL에서 이전 정상본을 유지한다. 최초 복제에서 BigQuery 과금 집계량은 약 68 MiB였으며, 이후 사용량은 입력 규모에 따라 달라진다.
+
+## 기능 이용 MAU
+
+- 운영 Gold 배포본에 `scripts/gold_feature_mau.py`와 `contracts/gold_feature_mau_labels.json`을 함께 포함한다. 신규 테이블 `reporting.feature_mau_activity`를 `--initialize`로 만든 뒤 쓰기 역할에 `SELECT`·`INSERT`·`DELETE`, Superset 읽기 역할에 `SELECT`를 부여한다. 첫 동기화가 성공한 후 차트를 전환한다.
+- 기존 리포팅 동기화가 2026-11-25 이후의 Gold 완료일을 기준으로 명세에 맞는 기능 이용을 복제한다. 날짜·플랫폼별 이용을 저장하고 월 집계에서 동일 사용자 ID를 한 번만 센다.
+- PostgreSQL 연결에 `superset/sql/gold_feature_mau_trend.sql`로 가상 데이터셋을 등록하고 `metric_dt`를 시간 컬럼으로 설정한다. 운영 대시보드의 MAU 차트(47)와 관측 기간 차트(50)에 연결한다. 날짜 필터 시작일이 속한 한국 시간 기준 달력 월을 사용하고, 대상 로그가 없으면 미관측으로 표시한다. 신규 유저 수 카드는 월간 최초 관측 기준과 기존 데이터셋을 사용한다.
 
 ## Superset
 
