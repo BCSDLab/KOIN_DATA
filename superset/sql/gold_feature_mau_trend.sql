@@ -8,7 +8,7 @@ WITH scope AS (
 ), observed_days AS (
   SELECT DISTINCT event_dt
   FROM reporting.monthly_kpi_activity CROSS JOIN scope
-  WHERE event_dt>=GREATEST(month_start, DATE '2026-11-01')
+  WHERE event_dt>=GREATEST(month_start, DATE '2026-11-25')
     AND event_dt<month_start+INTERVAL '1 month'
     {% if platforms %}AND platform IN {{ platforms|where_in }}{% endif %}
 ), feature_uses AS (

@@ -16,7 +16,8 @@ MONTH_TREND = MONTH + PLATFORMS + """
 WITH month_scope AS (SELECT {{ month_start }} AS month_start), daily_activity AS (
   SELECT a.event_dt, a.user_pseudo_id, bool_or(a.is_new) AS is_new
   FROM reporting.monthly_kpi_activity AS a CROSS JOIN month_scope
-  WHERE a.event_dt >= month_start AND a.event_dt < month_start + INTERVAL '1 month'
+  WHERE a.event_dt >= GREATEST(month_start, DATE '2026-11-25')
+    AND a.event_dt < month_start + INTERVAL '1 month'
   {% if selected_platforms %}AND a.platform IN {{ selected_platforms|where_in }}{% endif %}
   GROUP BY a.event_dt, a.user_pseudo_id
 ), first_activity AS (
@@ -180,3 +181,26 @@ def observed_week_one_chart(params, query_context, readiness_id, preview_id):
         "params": json.dumps(params, ensure_ascii=False),
         "query_context": json.dumps(context, ensure_ascii=False),
     }
+
+
+def enforce_dashboard_history(params, query_context, chart_id):
+    """Apply the reporting start date beneath the editable time filter."""
+    column = "event_dt" if chart_id in (54, 55) else "metric_dt"
+    clause = f"{column} >= DATE '2026-11-25'"
+    fixed_filter = {
+        "clause": "WHERE", "expressionType": "SQL", "sqlExpression": clause,
+        "filterOptionName": "adhoc_filter_gold_observation_start",
+    }
+    for form in (params, query_context["form_data"]):
+        filters = form.setdefault("adhoc_filters", [])
+        if not any(item.get("sqlExpression") == clause for item in filters):
+            filters.append(fixed_filter)
+    for query in query_context["queries"]:
+        extras = query.setdefault("extras", {})
+        current = extras.get("where")
+        if not current:
+            extras["where"] = clause
+        elif clause not in current:
+            extras["where"] = f"({current}) AND ({clause})"
+    return {"params": json.dumps(params, ensure_ascii=False),
+            "query_context": json.dumps(query_context, ensure_ascii=False)}
