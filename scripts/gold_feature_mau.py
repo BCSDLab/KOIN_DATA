@@ -40,15 +40,19 @@ WITH contracts AS (
     WHERE e.event_dt>=@feature_start AND e.user_pseudo_id IS NOT NULL
       AND (c.route='any' OR COALESCE(
            REGEXP_CONTAINS(e.page_location, r'^https?://[^/]+/category(?:[/?#]|$)'), FALSE))
-), published_activity AS (
+), eligible_activity AS (
+    SELECT h.event_dt, h.user_pseudo_id, h.platform
+    FROM `kap-chat.gold.vw_monthly_kpi_activity` h
+    WHERE h.event_dt>=@feature_start AND h.event_dt<DATE '2026-11-25'
+    UNION ALL
     SELECT u.event_dt, u.user_pseudo_id, p.platform
     FROM `kap-chat.gold.mart_kpi_user_daily` u
     CROSS JOIN UNNEST(u.platform_activity) p
-    WHERE u.event_dt>=@feature_start AND u.event_dt<=u.event_complete_dt
+    WHERE u.event_dt>=GREATEST(@feature_start,DATE '2026-11-25') AND u.event_dt<=u.event_complete_dt
       AND u.is_active_any_event=1 AND p.event_cnt_day>0
 )
 SELECT DISTINCT e.event_dt, TO_HEX(SHA256(CONCAT(@salt, e.user_pseudo_id))) AS user_pseudo_id, e.platform
-FROM qualified_events e JOIN published_activity USING (event_dt,user_pseudo_id,platform)
+FROM qualified_events e JOIN eligible_activity USING (event_dt,user_pseudo_id,platform)
 """
 
 
