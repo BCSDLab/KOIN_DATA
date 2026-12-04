@@ -1,5 +1,8 @@
 """PostgreSQL expressions for the KOIN Gold charts and dashboard filters."""
 import json
+from pathlib import Path
+
+SQL_DIR = Path(__file__).resolve().parents[1] / "superset" / "sql"
 
 PLATFORMS = "{% set selected_platforms = filter_values('platform_dominant', remove_filter=True)|unique|list %}\n"
 MONTH = """{% set used_time_filters = get_filters('metric_dt', remove_filter=True) %}
@@ -133,9 +136,9 @@ def metric_sql(chart_id, label, current):
     return expressions.get((chart_id, label), current)
 
 
-def migrate(value, chart_id, source_ids):
+def migrate(value, chart_id, source_ids, *, metric_overrides=None):
     if isinstance(value, list):
-        return [migrate(item, chart_id, source_ids) for item in value]
+        return [migrate(item, chart_id, source_ids, metric_overrides=metric_overrides) for item in value]
     if not isinstance(value, dict):
         return value
     result = {}
@@ -147,10 +150,33 @@ def migrate(value, chart_id, source_ids):
         elif key == "datasource_id" and item in source_ids:
             item = source_ids[item]
         elif key == "sqlExpression":
-            item = metric_sql(chart_id, value.get("label"), item)
+            label = value.get("label")
+            if metric_overrides and label in metric_overrides:
+                item = metric_overrides[label]
+            else:
+                item = metric_sql(chart_id, label, item)
         elif key == "order_by_cols":
-            item = [json.dumps(migrate(json.loads(expression), chart_id, source_ids)) for expression in item]
+            item = [json.dumps(migrate(json.loads(expression), chart_id, source_ids, metric_overrides=metric_overrides)) for expression in item]
         else:
-            item = migrate(item, chart_id, source_ids)
+            item = migrate(item, chart_id, source_ids, metric_overrides=metric_overrides)
         result[key] = item
     return result
+
+
+def observed_week_one_chart(params, query_context, readiness_id, preview_id):
+    """Move retention curve chart 52 to the W1 observation dataset."""
+    preview_metric = (SQL_DIR / "gold_retention_curve_w1_metric.sql").read_text(encoding="utf-8").strip()
+    remap = {readiness_id: preview_id}
+    options = {"metric_overrides": {"리텐션": preview_metric}}
+    params = migrate(params, 52, remap, **options)
+    context = migrate(query_context, 52, remap, **options)
+    params["y_axis_title"] = "관측 재방문율"
+    context["form_data"]["y_axis_title"] = "관측 재방문율"
+    return {
+        "slice_name": '리텐션 커브 · W1 관측값',
+        "description": 'W1까지 관측된 같은 코호트로 W0와 W1을 비교합니다. W0는 기준 인원 100%, W1은 D1~D7 중 같은 서비스를 다시 이용한 비율입니다. 기준일과 사용자 조합이 30개 이상일 때 표시하는 관측값입니다.',
+        "datasource_id": preview_id,
+        "datasource_type": "table",
+        "params": json.dumps(params, ensure_ascii=False),
+        "query_context": json.dumps(context, ensure_ascii=False),
+    }
