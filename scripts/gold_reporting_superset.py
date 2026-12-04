@@ -164,18 +164,18 @@ def migrate(value, chart_id, source_ids, *, metric_overrides=None):
     return result
 
 
-def observed_week_one_chart(params, query_context, readiness_id, preview_id):
-    """Move retention curve chart 52 to the W1 observation dataset."""
-    preview_metric = (SQL_DIR / "gold_retention_curve_w1_metric.sql").read_text(encoding="utf-8").strip()
-    remap = {readiness_id: preview_id}
+def observed_weekly_curve_chart(params, query_context, source_id, preview_id):
+    """Configure chart 52 to show available weekly retention observations."""
+    preview_metric = (SQL_DIR / "gold_retention_curve_observed_metric.sql").read_text(encoding="utf-8").strip()
+    remap = {source_id: preview_id}
     options = {"metric_overrides": {"리텐션": preview_metric}}
     params = migrate(params, 52, remap, **options)
     context = migrate(query_context, 52, remap, **options)
     params["y_axis_title"] = "관측 재방문율"
     context["form_data"]["y_axis_title"] = "관측 재방문율"
     return {
-        "slice_name": '리텐션 커브 · W1 관측값',
-        "description": 'W1까지 관측된 같은 코호트로 W0와 W1을 비교합니다. W0는 기준 인원 100%, W1은 D1~D7 중 같은 서비스를 다시 이용한 비율입니다. 기준일과 사용자 조합이 30개 이상일 때 표시하는 관측값입니다.',
+        "slice_name": '리텐션 커브 · 관측값',
+        "description": 'W0는 첫 주를 관측한 코호트의 기준값 100%입니다. W1은 D1~D7, W2는 D8~D14에 같은 서비스를 다시 이용한 비율입니다. 주차별로 관측을 마친 기준일·사용자 조합이 30개 이상일 때 표시하며, 주차별 집계 대상은 달라질 수 있습니다.',
         "datasource_id": preview_id,
         "datasource_type": "table",
         "params": json.dumps(params, ensure_ascii=False),
