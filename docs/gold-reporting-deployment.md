@@ -36,11 +36,11 @@
 - 같은 스크립트의 `migrate`로 운영 코인 대시보드의 저장된 차트 설정과 조회 컨텍스트를 변환한다. 소스 데이터셋 ID는 배포 대상의 실제 ID로 매핑한다. 대시보드 필터 대상도 전환한 데이터셋으로 맞춘다.
 - 전환 전에 기존 차트와 필터 설정을 백업한다. 기간과 플랫폼·서비스를 바꿔 조회 결과를 비교하고, 운영 코인 대시보드에서 차트와 필터가 새 연결을 사용하는지 확인한다.
 
-### 서비스별 DAU 요일 필터
+### 서비스 이용·DAU·퍼널 요일 필터
 
-- 서비스별 DAU가 조회하는 PostgreSQL 데이터셋 `reporting.service_usage_daily`에 `dau_weekday_columns()`의 계산 컬럼을 추가한다. 이미 등록된 컬럼은 유지하고 이름이 일치하는 컬럼은 정의를 확인한다. 기존 필터 링크는 `weekday_ko`를 사용하며 현재 선택지는 `weekday_ordered`를 사용한다.
-- `dau_weekday_filter(position, dataset_id)`에 대시보드 레이아웃과 해당 데이터셋 ID를 넘긴다. 반환값을 `native_filter_configuration`에 추가하거나 같은 ID의 필터를 교체한다. 분석 서비스·비교 서비스·플랫폼 등 다른 필터의 설정을 유지한다.
-- 브라우저에서 `1. 월요일`부터 `7. 일요일`까지 순서대로 표시되고 여러 요일을 선택할 수 있는지 확인한다. 월요일과 금요일을 선택했을 때 한국 시간 활동일 기준으로 서비스별 DAU만 바뀌는지 확인한다.
+- PostgreSQL 데이터셋 `reporting.service_usage_daily`에 `dau_weekday_columns()`를, `reporting.service_graph_readiness`에 `dau_weekday_columns("metric_dt")`를 등록한다. 두 데이터셋의 필터 컬럼 이름은 동일하다. 이미 등록된 컬럼의 정의를 확인한다. 이전 필터 링크는 `weekday_ko`를 사용하며 현재 선택지는 `weekday_ordered`를 사용한다.
+- `dau_weekday_filter(position, dataset_id)`에 대시보드 레이아웃과 `reporting.service_usage_daily`의 데이터셋 ID를 넘긴다. 반환값을 같은 ID의 `native_filter_configuration` 항목에 적용한다. 서비스별 이용 사용자 수(54), DAU(55), 퍼널(56)에 적용하고 다른 필터를 유지한다.
+- 요일 순서와 복수 선택을 브라우저에서 확인한다. 이용 사용자 수·DAU는 한국 시간 활동일로 필터링하고, 이용 사용자 수는 선택 요일 전체에서 사용자를 중복 제거한다. 퍼널은 한국 시간 첫 단계 진입일로 세션을 고른 후 동일 세션의 기존 단계 결과를 사용한다.
 
 ### 리텐션 커브 관측값
 
