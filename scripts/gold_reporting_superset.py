@@ -3,6 +3,45 @@ import json
 from pathlib import Path
 
 SQL_DIR = Path(__file__).resolve().parents[1] / "superset" / "sql"
+DAU_WEEKDAY_FILTER_ID = "NATIVE_FILTER-GOLD-DAU-WEEKDAY"
+DAU_WEEKDAYS = ("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
+
+
+def dau_weekday_columns():
+    """Return Superset calculated columns for the KST activity date."""
+    columns = []
+    for name in ("weekday_ko", "weekday_ordered"):
+        labels = DAU_WEEKDAYS
+        if name == "weekday_ordered":
+            labels = tuple(f"{index}. {day}" for index, day in enumerate(labels, 1))
+        cases = " ".join(f"WHEN {index} THEN '{day}'" for index, day in enumerate(labels, 1))
+        columns.append(dict(
+            column_name=name, verbose_name="요일", description="한국 시간 활동일 기준 요일",
+            expression=f"CASE EXTRACT(ISODOW FROM event_dt)::int {cases} END",
+            type="TEXT", filterable=True, groupby=True, is_dttm=False,
+        ))
+    return columns
+
+
+def dau_weekday_filter(position, dataset_id, *, chart_id=55):
+    """Build the multi-select filter scoped to the Service DAU chart."""
+    chart_ids = {
+        node["meta"]["chartId"] for node in position.values()
+        if isinstance(node, dict) and "chartId" in node.get("meta", {})
+    }
+    if chart_id not in chart_ids:
+        raise ValueError(f"Service DAU chart {chart_id} is missing from the dashboard layout")
+    return dict(
+        id=DAU_WEEKDAY_FILTER_ID, name="요일", filterType="filter_select", type="NATIVE_FILTER",
+        targets=[dict(datasetId=dataset_id, column=dict(name="weekday_ordered"))],
+        cascadeParentIds=[], scope=dict(rootPath=["ROOT_ID"], excluded=sorted(chart_ids - {chart_id})),
+        chartsInScope=[chart_id], tabsInScope=[],
+        controlValues=dict(enableEmptyFilter=False, defaultToFirstItem=False, multiSelect=True,
+                           searchAllOptions=False, inverseSelection=False, sortAscending=True),
+        defaultDataMask=dict(extraFormData={}, filterState=dict(value=None), ownState={}),
+        description="서비스별 DAU에만 적용합니다. 비우면 모든 요일을 표시합니다.",
+    )
+
 
 PLATFORMS = "{% set selected_platforms = filter_values('platform_dominant', remove_filter=True)|unique|list %}\n"
 MONTH = """{% set used_time_filters = get_filters('metric_dt', remove_filter=True) %}
